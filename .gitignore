@@ -1,0 +1,17 @@
+# Local dependencies and environments
+node_modules/
+.venv/
+research/wingd/.venv/
+__pycache__/
+*.py[cod]
+
+# Large / third-party WinGD documents and archives are fetched on demand,
+# not redistributed in this repository.
+research/wingd/*
+!research/wingd/FINDINGS.md
+!research/wingd/README.md
+
+# Local caches and generated temp files
+.DS_Store
+.tmp/
+*.log

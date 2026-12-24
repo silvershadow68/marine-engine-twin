@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Maxwell · Digital Twin — Motore Diesel Navale 2T Lento</title>
+<style>
+:root{
+  --bg:#05090c; --panel:rgba(8,15,20,.82); --panel-2:rgba(10,18,24,.66);
+  --ink:#dbe8f1; --muted:#7f96a8; --dim:#516574; --line:rgba(129,193,224,.18);
+  --accent:#7dd3fc; --accent-2:#38bdf8; --amber:#e7a568; --bronze:#b7844d;
+  --green:#62d6a5; --red:#f0785e;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;}
+#stage{position:fixed;inset:0;z-index:0;}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;}
+#stage canvas:active{cursor:grabbing;}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 20px 55px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.045);
+  backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);}
+.brand{position:fixed;top:20px;left:24px;z-index:4;pointer-events:none;max-width:440px}
+.brand .eyebrow{font-size:10px;letter-spacing:.32em;color:var(--muted);text-transform:uppercase;
+  display:flex;align-items:center;gap:10px}
+.brand .eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,var(--accent),transparent)}
+.brand h1{margin:9px 0 4px;font-size:18px;font-weight:600;letter-spacing:.015em;color:#e9f4fb}
+.brand .sub{font-size:11px;line-height:1.5;color:#9db2c1}
+.brand .sub b{color:var(--amber);font-weight:600}
+#rightPanel{position:fixed;top:16px;right:16px;z-index:5;width:330px;max-height:calc(100vh - 32px);
+  overflow:auto;padding:13px 14px 12px;scrollbar-width:thin;scrollbar-color:rgba(125,211,252,.26) transparent;}
+#rightPanel::-webkit-scrollbar{width:7px}
+#rightPanel::-webkit-scrollbar-thumb{background:rgba(125,211,252,.22);border-radius:8px}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:7px}
+.panel-head .t{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.panel-head .s{font-size:10px;color:var(--dim);margin-top:3px;letter-spacing:.05em}
+.chip{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);
+  border:1px solid rgba(231,165,104,.28);padding:3px 7px;border-radius:999px;background:rgba(231,165,104,.07)}
+.section{border-top:1px solid rgba(129,193,224,.12);padding-top:7px;margin-top:7px}
+.section:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.label{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.row{display:flex;gap:8px;align-items:center}
+.row + .row{margin-top:8px}
+.btn{appearance:none;border:1px solid rgba(129,193,224,.18);background:rgba(17,31,40,.62);
+  color:#cfe6f3;font:inherit;font-size:11px;line-height:1;padding:7px 9px;border-radius:9px;
+  cursor:pointer;transition:border-color .16s,background .16s,color .16s,transform .12s;
+  white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:rgba(125,211,252,.5);background:rgba(24,48,62,.72);color:#eff9ff}
+.btn:active{transform:translateY(1px)}
+.btn.active{border-color:rgba(125,211,252,.72);background:rgba(32,83,108,.56);color:#f3fbff;
+  box-shadow:0 0 0 1px rgba(125,211,252,.18), 0 0 20px rgba(56,189,248,.12) inset}
+.btn.amber.active{border-color:rgba(231,165,104,.72);background:rgba(82,53,27,.62);color:#fff1dd;
+  box-shadow:0 0 20px rgba(231,165,104,.12) inset}
+.btn.wide{flex:1}
+.btn.small{font-size:10px;padding:7px 8px;border-radius:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;
+  background:linear-gradient(90deg,rgba(125,211,252,.7),rgba(125,211,252,.18));outline:none;margin:6px 0 2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+  background:#d9f2ff;border:2px solid #0d2532;box-shadow:0 0 0 3px rgba(125,211,252,.18),0 2px 8px rgba(0,0,0,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#d9f2ff;border:2px solid #0d2532;cursor:pointer}
+.slider-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.slider-val{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;color:var(--accent)}
+.slider-sub{font-size:9.5px;color:var(--dim);margin-top:2px;letter-spacing:.03em}
+.seg{display:flex;gap:5px;background:rgba(4,10,14,.46);border:1px solid rgba(129,193,224,.1);padding:4px;border-radius:10px}
+.seg .btn{flex:1;border-color:transparent;background:transparent;padding:8px 6px;font-size:10px}
+.seg .btn.active{background:rgba(34,87,113,.55);border-color:rgba(125,211,252,.55)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.toggle .tt{font-size:10.5px;color:#aebfca;letter-spacing:.03em}
+.toggle .td{font-size:9.5px;color:var(--dim);margin-top:2px}
+.switch{position:relative;width:38px;height:21px;border-radius:999px;border:1px solid rgba(129,193,224,.26);
+  background:rgba(7,15,21,.8);cursor:pointer;flex:0 0 auto}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;
+  background:#708695;transition:.2s}
+.switch.on{border-color:rgba(125,211,252,.6);background:rgba(20,67,92,.7)}
+.switch.on::after{left:19px;background:#c6f0ff;box-shadow:0 0 12px rgba(125,211,252,.6)}
+.readouts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.readout{border:1px solid rgba(129,193,224,.12);background:rgba(5,11,15,.5);border-radius:9px;padding:6px 8px}
+.readout .k{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.readout .v{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;color:#e5f5ff;margin-top:3px}
+.readout .v small{font-size:9px;color:var(--muted);font-family:inherit}
+.readout.full{grid-column:1 / -1}
+#phaseLine{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:8px}
+#phaseName{font-size:12px;font-weight:600;color:var(--amber);letter-spacing:.04em}
+#phaseDetail{font-size:9.5px;color:var(--dim);font-family:ui-monospace,monospace;text-align:right}
+canvas#pv{width:100%;height:124px;display:block;margin-top:6px;border-radius:9px;
+  border:1px solid rgba(129,193,224,.12);background:rgba(4,9,13,.58)}
+.pv-foot{display:flex;justify-content:space-between;font-size:9.5px;color:var(--dim);margin-top:5px;gap:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:8px}
+.legend-mini span{font-size:9px;color:#8da3b5;display:flex;align-items:center;gap:4px}
+  .thermo-note{margin-top:7px;padding-top:6px;border-top:1px solid rgba(129,193,224,.10);font-size:9px;line-height:1.35;color:#8aa2b4}
+  .thermo-note b{color:#a9c7d9;font-weight:600}
+.legend i{width:8px;height:8px;border-radius:50%;display:inline-block;box-shadow:0 0 8px currentColor}
+#selectionBox{margin-top:2px;border:1px solid rgba(125,211,252,.16);background:rgba(6,13,18,.56);
+  border-radius:9px;padding:7px 9px;min-height:40px}
+#selName{font-size:12px;color:#e7f5fd;font-weight:600;display:flex;align-items:center;gap:7px}
+#selName::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 9px var(--accent)}
+#selDesc{font-size:10px;color:#8198a8;line-height:1.48;margin-top:4px}
+#leftHud{position:fixed;left:24px;bottom:22px;z-index:4;width:300px;padding:11px 13px 11px;
+  pointer-events:none;background:rgba(6,12,17,.58);border:1px solid rgba(129,193,224,.12);
+  border-radius:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#leftHud .lt{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+#leftHud .lh{font-size:10.5px;color:#bacbd7;line-height:1.5}
+#leftHud .lh b{color:#e8f4fb;font-weight:600}
+.legend-mini{display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:8px}
+.legend-mini span{font-size:9px;color:#92a7b6}
+.legend-mini i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+#hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;font-size:9.5px;
+  color:#8199aa;letter-spacing:.04em;pointer-events:none;white-space:nowrap;
+  background:rgba(5,11,15,.42);border:1px solid rgba(129,193,224,.08);padding:4px 9px;border-radius:999px}
+#hint kbd{font:inherit;color:#8fa7b8;border:1px solid rgba(129,193,224,.18);padding:1px 4px;border-radius:3px}
+#loading{position:fixed;inset:0;z-index:20;background:#05090c;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;transition:opacity .6s ease}
+#loading.hidden{opacity:0;pointer-events:none}
+#loading .lmark{font-size:10px;letter-spacing:.34em;color:var(--accent);text-transform:uppercase}
+#loading .lbar{width:210px;height:2px;background:rgba(125,211,252,.14);position:relative;overflow:hidden}
+#loading .lbar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation:load 1.5s infinite linear}
+@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media (max-width:1050px){
+  #rightPanel{width:310px;right:12px;top:12px;padding:13px}
+  .brand{left:16px;top:14px;max-width:360px}
+  #leftHud{left:14px;bottom:14px;width:276px}
+  #hint{display:none}
+}
+@media (max-width:760px){
+  #rightPanel{width:calc(100vw - 24px);max-height:44vh;top:auto;bottom:12px;right:12px}
+  #leftHud{display:none}
+  .brand h1{font-size:15px}
+  .brand .sub{display:none}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<header class="brand">
+  <div class="eyebrow">Maxwell · Aletheia · Digital Twin Didattico</div>
+  <h1>Motore diesel navale 2T lento</h1>
+  <div class="sub"><b>3 cilindri in linea</b> · testa a croce · lavaggio unidirezionale · 100 rpm · albero a manovelle sfasate di 120°</div>
+</header>
+
+<aside id="rightPanel" class="panel">
+  <div class="panel-head">
+    <div>
+      <div class="t">Cabina di controllo</div>
+      <div class="s">Cinematica biella-manovella · geometria rigorosa</div>
+    </div>
+    <span class="chip">WebGL</span>
+  </div>
+
+  <div class="section">
+    <div class="label">Regime di rotazione</div>
+    <div class="slider-head">
+      <div class="slider-val"><span id="rpmVal">12</span> rpm</div>
+      <div class="slider-sub">0–100 rpm</div>
+    </div>
+    <input id="rpmSlider" type="range" min="0" max="100" step="1" value="12" aria-label="Regime rpm">
+    <div class="row" style="margin-top:8px">
+      <button id="playBtn" class="btn wide" type="button">Pausa</button>
+      <button id="slowBtn" class="btn amber" type="button">Slow motion</button>
+    </div>
+    <div class="row" style="margin-top:7px">
+      <button id="stepMinus" class="btn small wide" type="button">− 5°</button>
+      <button id="stepPlus" class="btn small wide" type="button">+ 5°</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Angolo di manovella · avanzamento manuale</div>
+    <div class="slider-head">
+      <div class="slider-val"><span id="angleVal">0.0</span> °</div>
+      <div class="slider-sub">trascina per ruotare</div>
+    </div>
+    <input id="angleSlider" type="range" min="0" max="360" step="0.2" value="0" aria-label="Angolo di manovella">
+  </div>
+
+  <div class="section">
+    <div class="label">Viste e modalità</div>
+    <div class="grid2">
+      <button class="btn view-btn active" data-view="full" type="button">Vista completa</button>
+      <button class="btn view-btn" data-view="section" type="button">Sezione longitudinale</button>
+      <button class="btn view-btn" data-view="exploded" type="button">Vista esplosa</button>
+      <button class="btn view-btn amber" data-view="transparent" type="button">Modalità trasparente</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Isolamento cilindro</div>
+    <div class="seg" id="isolateSeg">
+      <button class="btn active" data-cyl="-1" type="button">Tutti</button>
+      <button class="btn" data-cyl="0" type="button">Cil. 1</button>
+      <button class="btn" data-cyl="1" type="button">Cil. 2</button>
+      <button class="btn" data-cyl="2" type="button">Cil. 3</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Telemetria del cilindro</div>
+    <div class="readouts">
+      <div class="readout"><div class="k">Angolo globale</div><div class="v"><span id="readAngle">0.0</span><small> °</small></div></div>
+      <div class="readout"><div class="k">Fase cilindro</div><div class="v"><span id="readAlpha">0.0</span><small> °</small></div></div>
+      <div class="readout"><div class="k">Pistone dal TDC</div><div class="v"><span id="readPos">0</span><small> mm</small></div></div>
+      <div class="readout"><div class="k">Velocità pistone</div><div class="v"><span id="readVel">0.00</span><small> m/s</small></div></div>
+      <div class="readout full">
+        <div class="k">Stato delle luci / valvola</div>
+        <div class="v" style="font-size:12px"><span id="readValve">scarico 0%</span> <small>·</small> <span id="readPorts">luci 0%</span></div>
+      </div>
+    </div>
+    <div id="phaseLine">
+      <div id="phaseName">compressione</div>
+      <div id="phaseDetail">Δp qualitativa</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Diagramma indicatore p–V qualitativo</div>
+    <canvas id="pv" width="600" height="330"></canvas>
+    <div class="pv-foot">
+      <span id="pvCyl">Cilindro 1</span>
+      <span>p in bar · V/V<sub>max</sub></span>
+    </div>
+    <div class="legend">
+      <span><i style="color:#4fb2ff;background:#4fb2ff"></i>compressione</span>
+      <span><i style="color:#ff7a2e;background:#ff7a2e"></i>combustione</span>
+      <span><i style="color:#ff5a3c;background:#ff5a3c"></i>espansione</span>
+      <span><i style="color:#8893a0;background:#8893a0"></i>scarico</span>
+      <span><i style="color:#38d6ff;background:#38d6ff"></i>lavaggio</span>
+    </div>
+  </div>
+
+</aside>
+
+<aside id="leftHud">
+  <div class="lt">Lettura del ciclo · due tempi</div>
+  <div class="lh"><b>0° TDC</b> iniezione e combustione · <b>≈100°</b> apertura valvola di scarico · <b>≈180° BDC</b> luci di lavaggio · <b>≈245°</b> chiusura valvola · compressione fino a 360°.</div>
+  <div class="legend-mini">
+    <span><i style="background:#4fb2ff;color:#4fb2ff"></i>compressione</span>
+    <span><i style="background:#ff7a2e;color:#ff7a2e"></i>combustione</span>
+    <span><i style="background:#ff5a3c;color:#ff5a3c"></i>espansione</span>
+    <span><i style="background:#8893a0;color:#8893a0"></i>scarico</span>
+    <span><i style="background:#38d6ff;color:#38d6ff"></i>lavaggio</span>
+  </div>
+  <div class="thermo-note"><b>Semplificazioni termodinamiche.</b> Gas ideale, combustione istantanea a volume costante, espansione politropica, pareti adiabatiche, lavaggio con aria a 2 bar, p–V qualitativa non calibrata su un ciclo reale.</div>
+  <div id="selectionBox">
+    <div id="selName">Nessun componente selezionato</div>
+    <div id="selDesc">Clicca un componente nel modello per identificarlo.</div>
+  </div>
+</aside>
+
+<div id="hint">Trascina per ruotare · rotella per zoom · tasto destro o <kbd>Shift</kbd>+trascina per traslare · clic per identificare · <kbd>Spazio</kbd> pausa</div>
+
+<div id="loading">
+  <div class="lmark">Maxwell · Aletheia</div>
+  <div class="lbar"></div>
+  <div style="font-size:10px;color:#617887;letter-spacing:.12em">costruzione del digital twin</div>
+</div>
+
+<script>
+/*__THREE__*/
+</script>
+<script>
+/*__ENGINE__*/
+</script>
+</body>
+</html>

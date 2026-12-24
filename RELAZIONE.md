@@ -1,0 +1,78 @@
+# Maxwell_Marine_Engine_3D — relazione tecnica breve
+
+Digital twin didattico, autonomo e offline, in un unico file HTML (Three.js r160 + WebGL, geometrie procedurali).
+
+## 1. Proporzioni e geometria
+
+Scale 1:1 in metri, cilindri in linea a x = -2.4, 0, +2.4 m, quote principali:
+
+| Parametro | Valore |
+|---|---:|
+| Alesaggio / corsa | 0.90 m / 1.60 m |
+| Raggio di manovella r | 0.80 m |
+| Lunghezza biella L | 2.10 m |
+| Asta stantuffo | 2.25 m |
+| Altezza pistone | 0.62 m |
+| Quota asse albero | 1.30 m |
+| Testa a croce TDC / BDC | 4.20 m / 2.60 m |
+| Cielo pistone TDC / BDC | 7.07 m / 5.47 m |
+| Fondo testata | 7.17 m |
+| Fascia luci di lavaggio | 5.55–5.85 m |
+
+Sfasamento manovelle: 0°, 120°, 240°. Ordine di TDC osservato: C1 a 0°, C3 a 120°, C2 a 240° (ordine 1-3-2).
+
+## 2. Cinematica biella–manovella
+
+Per il cilindro i, con α_i = θ + φ_i (θ angolo globale, φ_i sfasamento):
+
+\[
+z_c = r\sin\alpha_i,\qquad y_c = y_{axis} + r\cos\alpha_i
+\]
+
+\[
+y_{cross} = y_c + \sqrt{L^2 - z_c^2}
+\]
+
+La biella è costruita fra i punti A=(0,y_c,z_c) e B=(0,y_cross,0), con base ortonormale e quaternione; la distanza |B−A| è quindi esattamente L per costruzione. L'asta dello stantuffo e il pistone restano sull'asse verticale del cilindro.
+
+Velocità del pistone (derivata esatta, visualizzata in m/s):
+
+\[
+\frac{dy_{cross}}{d\alpha} = -r\sin\alpha - \frac{r^2\sin\alpha\cos\alpha}{\sqrt{L^2-r^2\sin^2\alpha}}
+\]
+
+\[
+v_{piston} = -\frac{dy_{cross}}{d\alpha}\,\omega,\qquad \omega = \frac{2\pi\,rpm}{60}
+\]
+
+## 3. Sincronizzazione del ciclo
+
+- Valvola di scarico centrale: apertura 100°, piena 115°, permanenza fino a 230°, chiusura 245°; corsa massima 0.12 m, profilo lineare a tratti.
+- Luci di lavaggio: apertura calcolata dal cielo del pistone rispetto alla fascia 5.55–5.85 m: `clamp((5.85 - pistonTop)/0.30, 0, 1)`; a BDC (180°) il pistone scopre completamente le luci.
+- Fasi visualizzate: combustione (0–21° e 348–360°), espansione (21–100°), scarico (100–245°), lavaggio quando le luci sono aperte, compressione (245–348°).
+
+## 4. Semplificazioni termodinamiche dichiarate
+
+Modello qualitativo, non calibrato su un ciclo reale: gas ideale; combustione istantanea a volume costante; espansione politropica; pareti adiabatiche; lavaggio con aria a 2 bar; nessuna cinetica chimica, nessuno scambio di calore, nessun blow-down; curva p–V indicativa (picco qualitativo ≈150 bar). Le particelle e i colori sono illustrativi, non un campo di flusso risolto.
+
+## 5. Validazione eseguita in browser
+
+- Cinematica su 361 campioni (1° per un'intera rotazione): errore massimo lunghezza biella = 8.88e-16 m; disallineamento verticale = 0; errore di corsa = 0; minima luce radiale tra parti mobili = 0.004 m (fascia elastica pistone/camicia).
+- TDC osservati [0°, 240°, 120°] → sfasamento [0°, 120°, 240°].
+- Nessun errore JavaScript (console.error, error, unhandledrejection).
+- Pulsanti reali, slider rpm 0–100, slow motion, avanzamento manuale, orbita (drag), zoom (rotella), traslazione (tasto destro/Shift+drag), selezione raycast e modalità vista testati in browser.
+- Pannello misura 865 px su 865 px a 1440×900; diagramma p–V interamente visibile.
+- QA visiva con almeno quattro angolazioni/viste: completa, sezione longitudinale, esplosa, orbitata; ispezionate anche trasparente e isolamento cilindro.
+
+## 6. Compenetrazioni corrette e limite del controllo
+
+Sono state corrette in particolare: anelli del pistone, bronzine di banco/biella, anello di biella lato testa a croce, boccola della testa a croce, collare di supporto, premistoppa, albero lato volano e flange dei collettori. Restano passaggi coaxiali intenzionali (asta attraverso premistoppa, valvola/testata, iniettori nella testata), non modellati come fori separati. Non è stato eseguito un test di intersezione triangolo-triangolo: il controllo è analitico sulle luci principali e visivo.
+
+## 7. Limiti residui
+
+- p–V qualitativa e pressione non calibrata; nessuna dinamica di carico, vibrazioni torsionali, dilatazione termica o cinetica di combustione.
+- Il rotore del turbo è animato in modo illustrativo (proporzionale a θ), non accoppiato fisicamente.
+- Sezione e trasparenza sono strumenti didattici: il clip taglia rigidamente z>0; la finestra di osservazione è un artificio.
+- La selezione restituisce il primo componente visibile colpito dal raggio; componenti coperti possono richiedere rotazione/isolamento.
+- Testi minuti nel diagramma e nella nota termodinamica; la scheda inferiore sinistra copre parte del basamento nella vista completa.
+- Modello stilizzato, non un disegno costruttivo quotabile.
