@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marine Engine Twin — Maxwell · Aletheia</title>
+<style>
+:root{
+  --bg:#05090c;--panel:rgba(8,15,20,.86);--panel2:rgba(5,11,15,.62);
+  --ink:#dbe8f1;--muted:#9ab1c1;--dim:#7b93a4;--line:rgba(129,193,224,.16);
+  --accent:#7dd3fc;--amber:#e7a568;--green:#62d6a5;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:radial-gradient(1000px 560px at 82% -10%,rgba(56,189,248,.07),transparent 62%),var(--bg);
+  color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit}
+main{max-width:1180px;margin:0 auto;padding:28px 24px 46px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:22px;flex-wrap:wrap;margin-bottom:22px}
+.eyebrow{font-size:10px;letter-spacing:.30em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:1px;background:linear-gradient(90deg,var(--accent),transparent)}
+h1{margin:10px 0 6px;font-size:31px;line-height:1.1;font-weight:650;letter-spacing:-.01em;color:#edf7ff}
+h1 span{font-weight:400;color:var(--amber)}
+.sub{font-size:12px;line-height:1.55;color:var(--muted);max-width:690px}
+.top-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;font-size:10px;color:var(--dim)}
+.status{display:inline-flex;align-items:center;gap:7px;color:var(--green);border:1px solid rgba(98,214,165,.26);
+  background:rgba(98,214,165,.06);border-radius:999px;padding:6px 10px;letter-spacing:.12em;text-transform:uppercase}
+.status i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.origin{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfe8f8;font-size:11px;
+  border:1px solid rgba(129,193,224,.16);border-radius:8px;padding:6px 9px;background:var(--panel2)}
+.origin span{color:var(--accent)}
+.lead{font-size:13px;line-height:1.55;color:#b7cbd8;margin:0 0 20px;max-width:780px}
+.lead b{color:#e9f5fd;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  box-shadow:0 18px 40px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.03);display:flex;flex-direction:column;min-width:0}
+.shot{display:block;width:100%;height:168px;object-fit:cover;background:#04090d;border-bottom:1px solid rgba(129,193,224,.12)}
+.card-body{padding:14px 15px 15px;display:flex;flex-direction:column;gap:8px;flex:1}
+.kicker{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.card h2{margin:0;font-size:17px;line-height:1.2;color:#e9f5ff;font-weight:650}
+.card p{margin:0;font-size:11px;line-height:1.5;color:#9db4c5}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.tag{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:#a9c1d0;border:1px solid rgba(129,193,224,.16);
+  background:rgba(129,193,224,.05);border-radius:5px;padding:3px 6px}
+.tag.amber{color:#e8c39b;border-color:rgba(231,165,104,.26);background:rgba(231,165,104,.06)}
+.btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid rgba(129,193,224,.22);
+  background:rgba(17,31,40,.7);color:#d7edf9;font-size:11px;line-height:1;padding:9px 11px;border-radius:9px;white-space:nowrap;
+  transition:border-color .16s,background .16s,color .16s}
+.btn:hover{border-color:rgba(125,211,252,.58);background:rgba(24,48,62,.8);color:#f0fbff}
+.btn.amber{border-color:rgba(231,165,104,.34);background:rgba(82,53,27,.38);color:#f0d3ad}
+.btn.amber:hover{border-color:rgba(231,165,104,.7);background:rgba(100,63,31,.56);color:#fff1dd}
+.strip{margin-top:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(8,15,20,.55);
+  border-radius:11px;display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}
+.fact{padding:11px 14px;border-right:1px solid rgba(129,193,224,.1);min-width:0}
+.fact:last-child{border-right:0}
+.fact .k{display:block;font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
+.fact .v{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;color:#e6f5ff;margin-top:4px;white-space:nowrap}
+.fact .s{display:block;font-size:8.5px;color:#8fa6b7;margin-top:3px;line-height:1.35}
+.lower{display:grid;grid-template-columns:1.15fr .85fr;gap:15px;margin-top:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 15px;min-width:0}
+.panel h3{margin:0 0 8px;font-size:9.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.panel p{margin:0 0 9px;font-size:11px;line-height:1.55;color:#a6bdcc}
+.panel p:last-child{margin-bottom:0}
+.panel b{color:#e2f1fb;font-weight:600}
+.urlbox{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid rgba(125,211,252,.2);
+  background:rgba(4,13,18,.62);border-radius:9px;padding:10px 12px;margin:9px 0 10px}
+.urlbox code{font-size:13px;color:#e8f8ff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.urlbox span{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);white-space:nowrap}
+.files{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.file{display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-size:10px;color:#cfe5f2;
+  border:1px solid rgba(129,193,224,.16);background:rgba(129,193,224,.05);border-radius:6px;padding:5px 8px}
+.file:hover{border-color:rgba(125,211,252,.48);color:#fff}
+.file code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:9.5px}
+.note{border-left:3px solid rgba(231,165,104,.55);background:rgba(30,22,14,.28);border-radius:6px;padding:9px 11px;
+  font-size:10px;line-height:1.5;color:#bcb1a2;margin-top:10px}
+.note b{color:#e8c8a1}
+footer{margin-top:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:9.5px;color:var(--dim);
+  border-top:1px solid rgba(129,193,224,.12);padding-top:12px;line-height:1.5}
+footer code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:9px;color:#a9c5d6}
+@media(max-width:980px){.grid{grid-template-columns:1fr 1fr}.lower{grid-template-columns:1fr}.strip{grid-template-columns:repeat(2,1fr)}
+  .fact:nth-child(2){border-right:0}.fact:nth-child(3),.fact:nth-child(4){border-top:1px solid rgba(129,193,224,.1)}}
+@media(max-width:640px){main{padding:20px 16px 34px}h1{font-size:25px}.grid{grid-template-columns:1fr}.top-right{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div>
+      <div class="eyebrow">Maxwell · Aletheia · Local Viewer</div>
+      <h1>Marine Engine <span>Twin</span></h1>
+      <div class="sub">Digital twin 3D, dinamica torsionale X72-1.2 e report tecnico in un unico punto d’accesso locale.</div>
+    </div>
+    <div class="top-right">
+      <span class="status"><i></i>server locale attivo</span>
+      <span class="origin">URL <span id="origin">http://192.168.1.71:8788/</span></span>
+    </div>
+  </header>
+
+  <p class="lead">Benvenuto nel laboratorio Maxwell. Apri il <b>digital twin</b> per esplorare il motore e la scheda <b>Dinamica X72-1.2</b>, usa la <b>Dashboard UI</b> per confrontare le catene e consulta il <b>report tecnico</b> per validazione, rischi e limiti dichiarati. Tutto è servito in sola lettura dalla rete locale.</p>
+
+  <section class="grid" aria-label="Accessi principali">
+    <article class="card">
+      <img class="shot" src="shots/integration_full.png" alt="Digital twin 3D del motore marino">
+      <div class="card-body">
+        <div class="kicker">01 · Interactive 3D</div>
+        <h2>Digital Twin 3D</h2>
+        <p>Motore marino didattico in metri, ciclo 360°, cinematica biella–manovella, viste sezione/esplosa/trasparente e pannello <b>Dinamica X72-1.2</b> integrato.</p>
+        <div class="meta"><span class="tag">Three.js</span><span class="tag">offline</span><span class="tag amber">1 file HTML</span></div>
+        <div class="btns"><a class="btn amber" href="Maxwell_Marine_Engine_3D.html" target="_blank" rel="noreferrer">Apri il digital twin ↗</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <img class="shot" src="shots/dashboard_top.png" alt="Dashboard dinamica X72-1.2">
+      <div class="card-body">
+        <div class="kicker">02 · Monitor UI</div>
+        <h2>Dashboard X72-1.2</h2>
+        <p>Sweep 63–89 rpm, volano e rigidezza k, risposta armonica 1–24, modi M1–M6, heatmap di sensibilità, validazione e provenienza dati.</p>
+        <div class="meta"><span class="tag">JavaScript</span><span class="tag">offline</span><span class="tag amber">baseline verificata</span></div>
+        <div class="btns"><a class="btn amber" href="X72_1_2_Dashboard.html" target="_blank" rel="noreferrer">Apri la dashboard ↗</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <img class="shot" src="dynamics/torque_speed_ripple.png" alt="Grafico coppia e ripple">
+      <div class="card-body">
+        <div class="kicker">03 · Technical report</div>
+        <h2>Report X72-1.2</h2>
+        <p>Validazione, risultati a 89 rpm, Campbell/sensibilità, integrazione nel twin, dashboard, limiti e fonti. Disponibile in HTML e PDF.</p>
+        <div class="meta"><span class="tag">14 pp</span><span class="tag">PDF</span><span class="tag amber">dati + stime</span></div>
+        <div class="btns"><a class="btn" href="X72_1_2_Report.html" target="_blank" rel="noreferrer">Report HTML ↗</a><a class="btn amber" href="X72_1_2_Report.pdf" target="_blank" rel="noreferrer">PDF ↗</a></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="strip" aria-label="Valori chiave">
+    <div class="fact"><span class="k">Motore / rating</span><span class="v">6X72-1.2</span><span class="s">R1 · 89 rpm · 23,52 MW · MIP 21 bar</span></div>
+    <div class="fact"><span class="k">Picco elastico</span><span class="v">5,2701 MNm</span><span class="s">ordine 3 · gas+inerzia</span></div>
+    <div class="fact"><span class="k">Ripple p-p</span><span class="v">4,815 %</span><span class="s">RMS 1,70% · solo motore</span></div>
+    <div class="fact"><span class="k">Modo 1 stimato</span><span class="v">28,21 Hz</span><span class="s">incrocio ord.24 a 70,53 rpm</span></div>
+  </section>
+
+  <div class="lower">
+    <section class="panel">
+      <h3>Accesso dalla workstation</h3>
+      <div class="urlbox"><code id="url">http://192.168.1.71:8788/</code><span>sola lettura</span></div>
+      <p>Apri questo indirizzo dal browser della tua WS sulla rete locale: la pagina che vedi è la porta d’ingresso ai tre artefatti. Il server ascolta su <b>192.168.1.71:8788</b>; non serve login e non modifica il progetto.</p>
+      <div class="files" aria-label="Documenti">
+        <a class="file" href="README.md" target="_blank" rel="noreferrer"><code>README.md</code></a>
+        <a class="file" href="RELAZIONE.md" target="_blank" rel="noreferrer"><code>RELAZIONE.md</code></a>
+        <a class="file" href="REPORT_X72_1_2.md" target="_blank" rel="noreferrer"><code>REPORT_X72_1_2.md</code></a>
+        <a class="file" href="dynamics/X72_1_2_DYNAMICS.md" target="_blank" rel="noreferrer"><code>X72_1_2_DYNAMICS.md</code></a>
+        <a class="file" href="research/wingd/FINDINGS.md" target="_blank" rel="noreferrer"><code>FINDINGS.md</code></a>
+      </div>
+      <div class="note"><b>Se non si apre:</b> verificare che la WS sia sulla stessa LAN/VLAN di Aletheia (192.168.1.x) e che la porta 8788 non sia bloccata. Il server è avviato con <code>python3 serve.py --port 8788</code>.</div>
+    </section>
+    <section class="panel">
+      <h3>Perimetro e limiti</h3>
+      <p><b>Dati reali:</b> gas <code>rt_602a.tan</code>, masse e fasi EnDyn, geometria MIM/Alignment. <b>Stime:</b> <code>J_crank</code>, <code>J_flywheel</code>, rigidezze <code>k</code> e damping ζ = 3%.</p>
+      <p>Modello <b>free-free del solo motore</b>: niente elica, shaft generator, PTO, damper o governatore. Non è un TVC WinGD né una verifica di resistenza torsionale.</p>
+      <p>La scheda dinamica dentro il digital twin è un modulo di riferimento X72-1.2 separato: non è la dinamica del motore didattico a 3 cilindri visualizzato.</p>
+    </section>
+  </div>
+
+  <footer>
+    <span>Maxwell · Aletheia · 25 dicembre 2026 · progetto <code>marine-engine-twin</code></span>
+    <span>Server: Python stdlib · sola lettura · <code>python3 serve.py --port 8788</code></span>
+  </footer>
+</main>
+<script>
+(() => {
+  try {
+    if (location.protocol !== 'file:') {
+      const origin = location.origin + '/';
+      const el = document.getElementById('origin');
+      if (el) el.textContent = origin;
+      const url = document.getElementById('url');
+      if (url) url.textContent = origin;
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
