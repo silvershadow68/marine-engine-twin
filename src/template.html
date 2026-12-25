@@ -100,11 +100,40 @@ canvas#pv{width:100%;height:124px;display:block;margin-top:6px;border-radius:9px
 #selName::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 9px var(--accent)}
 #selDesc{font-size:10px;color:#8198a8;line-height:1.48;margin-top:4px}
 #leftHud{position:fixed;left:24px;bottom:22px;z-index:4;width:300px;padding:11px 13px 11px;
-  pointer-events:none;background:rgba(6,12,17,.58);border:1px solid rgba(129,193,224,.12);
+  pointer-events:auto;background:rgba(6,12,17,.70);border:1px solid rgba(129,193,224,.14);
   border-radius:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 #leftHud .lt{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
 #leftHud .lh{font-size:10.5px;color:#bacbd7;line-height:1.5}
 #leftHud .lh b{color:#e8f4fb;font-weight:600}
+.hud-tabs{display:flex;gap:4px;margin-bottom:9px}
+.hud-tab{appearance:none;flex:1;border:1px solid rgba(129,193,224,.14);background:rgba(5,12,16,.55);
+  color:#8fa6b7;font:inherit;font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  padding:5px 4px;border-radius:7px;cursor:pointer;transition:border-color .16s,background .16s,color .16s}
+.hud-tab:hover{border-color:rgba(125,211,252,.45);color:#dff3ff}
+.hud-tab.active{border-color:rgba(125,211,252,.62);background:rgba(30,78,102,.62);color:#effaff}
+.hud-tab.amber{border-color:rgba(231,165,104,.18);color:#c6a37c}
+.hud-tab.amber.active{border-color:rgba(231,165,104,.72);background:rgba(82,53,27,.62);color:#fff1dd}
+.hidden{display:none !important}
+.dyn-head{margin-bottom:6px}
+.dyn-title{font-size:10.5px;font-weight:600;color:#e7f5fd;letter-spacing:.03em;white-space:nowrap}
+.dyn-sub{font-size:8.5px;color:var(--dim);letter-spacing:.03em;margin-top:2px}
+.dyn-readouts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}
+.dyn-read{border:1px solid rgba(129,193,224,.12);background:rgba(5,11,15,.58);border-radius:7px;padding:5px 6px}
+.dyn-read .k{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:block}
+.dyn-read .v{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:#e5f5ff;margin-top:2px;display:block}
+.dyn-read .v small{font-size:8px;color:var(--amber);font-family:inherit}
+.dyn-read .v.am{color:#ffd8a8}
+#dynChart{width:100%;height:106px;display:block;margin-top:7px;border-radius:8px;
+  border:1px solid rgba(129,193,224,.12);background:rgba(4,9,13,.62)}
+.dyn-foot{display:flex;justify-content:space-between;font-size:8.5px;color:var(--dim);margin-top:4px;gap:6px}
+.dyn-controls{display:flex;gap:6px;margin-top:7px}
+.dyn-controls label{flex:1;display:flex;flex-direction:column;gap:2px;font-size:8px;color:var(--dim);
+  letter-spacing:.08em;text-transform:uppercase}
+.dyn-controls select{width:100%;appearance:none;border:1px solid rgba(129,193,224,.18);
+  background:rgba(10,24,32,.85);color:#d5e9f5;font:inherit;font-size:9px;padding:4px 5px;border-radius:6px;cursor:pointer}
+.dyn-note{margin-top:7px;padding-top:6px;border-top:1px solid rgba(129,193,224,.10);
+  font-size:8.6px;line-height:1.42;color:#8aa2b4}
+.dyn-note b{color:#a9c7d9;font-weight:600}
 .legend-mini{display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:8px}
 .legend-mini span{font-size:9px;color:#92a7b6}
 .legend-mini i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
@@ -138,9 +167,9 @@ canvas#pv{width:100%;height:124px;display:block;margin-top:6px;border-radius:9px
 <div id="stage"></div>
 
 <header class="brand">
-  <div class="eyebrow">Maxwell · Aletheia · Digital Twin Didattico</div>
+  <div class="eyebrow">Maxwell · Aletheia · Digital Twin + Dinamica</div>
   <h1>Motore diesel navale 2T lento</h1>
-  <div class="sub"><b>3 cilindri in linea</b> · testa a croce · lavaggio unidirezionale · 100 rpm · albero a manovelle sfasate di 120°</div>
+  <div class="sub"><b>3 cilindri in linea</b> · testa a croce · lavaggio unidirezionale · 100 rpm · albero a manovelle sfasate di 120° · modulo dinamica X72-1.2 nel pannello sinistro</div>
 </header>
 
 <aside id="rightPanel" class="panel">
@@ -235,19 +264,65 @@ canvas#pv{width:100%;height:124px;display:block;margin-top:6px;border-radius:9px
 </aside>
 
 <aside id="leftHud">
-  <div class="lt">Lettura del ciclo · due tempi</div>
-  <div class="lh"><b>0° TDC</b> iniezione e combustione · <b>≈100°</b> apertura valvola di scarico · <b>≈180° BDC</b> luci di lavaggio · <b>≈245°</b> chiusura valvola · compressione fino a 360°.</div>
-  <div class="legend-mini">
-    <span><i style="background:#4fb2ff;color:#4fb2ff"></i>compressione</span>
-    <span><i style="background:#ff7a2e;color:#ff7a2e"></i>combustione</span>
-    <span><i style="background:#ff5a3c;color:#ff5a3c"></i>espansione</span>
-    <span><i style="background:#8893a0;color:#8893a0"></i>scarico</span>
-    <span><i style="background:#38d6ff;color:#38d6ff"></i>lavaggio</span>
+  <div class="hud-tabs">
+    <button class="hud-tab active" data-hud="cycle" type="button">Ciclo</button>
+    <button class="hud-tab amber" data-hud="dyn" type="button">Dinamica X72-1.2</button>
   </div>
-  <div class="thermo-note"><b>Semplificazioni termodinamiche.</b> Gas ideale, combustione istantanea a volume costante, espansione politropica, pareti adiabatiche, lavaggio con aria a 2 bar, p–V qualitativa non calibrata su un ciclo reale.</div>
-  <div id="selectionBox">
-    <div id="selName">Nessun componente selezionato</div>
-    <div id="selDesc">Clicca un componente nel modello per identificarlo.</div>
+  <div id="hudCycle">
+    <div class="lt">Lettura del ciclo · due tempi</div>
+    <div class="lh"><b>0° TDC</b> iniezione e combustione · <b>≈100°</b> apertura valvola di scarico · <b>≈180° BDC</b> luci di lavaggio · <b>≈245°</b> chiusura valvola · compressione fino a 360°.</div>
+    <div class="legend-mini">
+      <span><i style="background:#4fb2ff;color:#4fb2ff"></i>compressione</span>
+      <span><i style="background:#ff7a2e;color:#ff7a2e"></i>combustione</span>
+      <span><i style="background:#ff5a3c;color:#ff5a3c"></i>espansione</span>
+      <span><i style="background:#8893a0;color:#8893a0"></i>scarico</span>
+      <span><i style="background:#38d6ff;color:#38d6ff"></i>lavaggio</span>
+    </div>
+    <div class="thermo-note"><b>Semplificazioni termodinamiche.</b> Gas ideale, combustione istantanea a volume costante, espansione politropica, pareti adiabatiche, lavaggio con aria a 2 bar, p–V qualitativa non calibrata su un ciclo reale.</div>
+    <div id="selectionBox">
+      <div id="selName">Nessun componente selezionato</div>
+      <div id="selDesc">Clicca un componente nel modello per identificarlo.</div>
+    </div>
+  </div>
+  <div id="hudDyn" class="hidden">
+    <div class="dyn-head">
+      <div class="dyn-title">Dinamica torsionale X72-1.2</div>
+      <div class="dyn-sub">6X72 FCV2 · R1 · MIP 21 bar · 7 nodi</div>
+    </div>
+    <div class="slider-head">
+      <div class="slider-val"><span id="dynRpmVal">89</span> rpm</div>
+      <div class="slider-sub">63–89 · regime X72</div>
+    </div>
+    <input id="dynRpm" type="range" min="63" max="89" step="1" value="89" aria-label="Regime X72 rpm">
+    <div class="dyn-readouts">
+      <div class="dyn-read"><span class="k">Coppia media</span><span class="v"><span id="dynMean">2.52</span> MNm</span></div>
+      <div class="dyn-read"><span class="k">Ripple picco-picco</span><span class="v am"><span id="dynRipple">4.82</span> %</span></div>
+      <div class="dyn-read"><span class="k">Picco elastico</span><span class="v"><span id="dynPeak">5.27</span> MNm <small id="dynPeakOrd">ord. 3</small></span></div>
+      <div class="dyn-read"><span class="k">Modo 1</span><span class="v"><span id="dynMode1">28.2</span> Hz <small id="dynCrit">ord.24 @70.5</small></span></div>
+    </div>
+    <canvas id="dynChart" width="560" height="212"></canvas>
+    <div class="dyn-foot">
+      <span id="dynChartLabel">coppia gas+inerzia · MNm</span>
+      <span id="dynStatus">89 rpm · medium · k 1.0×</span>
+    </div>
+    <div class="dyn-controls">
+      <label>Volano
+        <select id="dynFlywheel">
+          <option value="light">Light · 1.42 t</option>
+          <option value="medium" selected>Medium · 12.78 t</option>
+          <option value="heavy">Heavy · 18.59 t</option>
+        </select>
+      </label>
+      <label>Rigidezza k
+        <select id="dynStiff">
+          <option value="0.3">0.3× (stima bassa)</option>
+          <option value="0.5">0.5×</option>
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1.0× (base)</option>
+        </select>
+      </label>
+    </div>
+    <div class="dyn-note"><b>Dati reali:</b> gas rt_602a, masse EnDyn. <b>Stime:</b> J, k, ζ. Solo motore, free-free; niente elica/governatore; non è un TVC WinGD.</div>
   </div>
 </aside>
 
@@ -261,6 +336,9 @@ canvas#pv{width:100%;height:124px;display:block;margin-top:6px;border-radius:9px
 
 <script>
 /*__THREE__*/
+</script>
+<script>
+/*__DYN__*/
 </script>
 <script>
 /*__ENGINE__*/

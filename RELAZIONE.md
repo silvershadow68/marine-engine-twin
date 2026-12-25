@@ -62,15 +62,25 @@ Modello qualitativo, non calibrato su un ciclo reale: gas ideale; combustione is
 - Nessun errore JavaScript (console.error, error, unhandledrejection).
 - Pulsanti reali, slider rpm 0–100, slow motion, avanzamento manuale, orbita (drag), zoom (rotella), traslazione (tasto destro/Shift+drag), selezione raycast e modalità vista testati in browser.
 - Pannello misura 865 px su 865 px a 1440×900; diagramma p–V interamente visibile.
+- Modulo dinamica X72-1.2: tab reale, slider 63–89 rpm, selettori volano/rigidezza, grafico coppia 360° con marker, readout sincronizzati; nessun errore JavaScript; baseline browser uguale al modello Python (coppia media 2.5197 MNm, ripple p-p 4.815%, picco elastico 5.2701 MNm ordine 3, modo 1 28.2138 Hz, incrocio ordine 24 a 70.5346 rpm).
 - QA visiva con almeno quattro angolazioni/viste: completa, sezione longitudinale, esplosa, orbitata; ispezionate anche trasparente e isolamento cilindro.
 
 ## 6. Compenetrazioni corrette e limite del controllo
 
 Sono state corrette in particolare: anelli del pistone, bronzine di banco/biella, anello di biella lato testa a croce, boccola della testa a croce, collare di supporto, premistoppa, albero lato volano e flange dei collettori. Restano passaggi coaxiali intenzionali (asta attraverso premistoppa, valvola/testata, iniettori nella testata), non modellati come fori separati. Non è stato eseguito un test di intersezione triangolo-triangolo: il controllo è analitico sulle luci principali e visivo.
 
-## 7. Limiti residui
+## 7. Modulo dinamica X72-1.2 integrato
 
-- p–V qualitativa e pressione non calibrata; nessuna dinamica di carico, vibrazioni torsionali, dilatazione termica o cinetica di combustione.
+Il pannello sinistro ha due schede: **Ciclo** (lettura del ciclo due tempi) e **Dinamica X72-1.2**. La scheda dinamica è un modulo di riferimento separato: i dati sono quelli del WinGD X72-1.2 (6 cilindri, 89 rpm, MIP 21 bar), non la dinamica del motore didattico a 3 cilindri visualizzato.
+
+- Dataset compatto `dynamics/x72_dynamics_ui.json` (20 KB) generato da `dynamics/x72_dynamics.py` e incorporato in fase di build nel file HTML; nessun calcolo Python nel browser.
+- Controlli: regime 63–89 rpm, volano light/medium/heavy, fattore di rigidezza 0.3/0.5/0.75/1.0; 12 catene precalcolate.
+- Readout: coppia media, ripple rigido picco–picco, picco elastico e ordine, modo 1 e incrocio ordine 24; grafico della coppia gas+inerzia su 360° con marker all'angolo corrente.
+- Baseline browser verificata: 2.5197 MNm, 4.815% p-p, 5.2701 MNm (ordine 3), 28.2138 Hz, incrocio 70.5346 rpm. Incertezza dichiarata: `J`, `k`, `ζ` sono stime; modello solo motore, free-free, senza elica/governatore e non è un TVC WinGD.
+
+## 8. Limiti residui
+
+- p–V qualitativa e pressione non calibrata; la scheda dinamica X72-1.2 è un modello di riferimento separato e non la dinamica del 3 cilindri visualizzato; `J`, `k`, `ζ` restano stime, senza elica/governatore/TVC.
 - Il rotore del turbo è animato in modo illustrativo (proporzionale a θ), non accoppiato fisicamente.
 - Sezione e trasparenza sono strumenti didattici: il clip taglia rigidamente z>0; la finestra di osservazione è un artificio.
 - La selezione restituisce il primo componente visibile colpito dal raggio; componenti coperti possono richiedere rotazione/isolamento.

@@ -62,3 +62,4 @@ La pagina X72-1.2 (Installation 52 doc; O&M 22) ha la sezione Engine and System 
 - Modi elastici baseline: 28.21, 52.44, 76.04, 99.47, 118.66, 131.02 Hz.
 - Risposta 89 rpm: coppia dinamica massima 5.27 MNm (ordine 3); ordine 6 0.343 MNm; ripple rigido 4.82% p-p (solo motore, senza elica).
 - Sensibilità modo1 14.3-34.2 Hz (volano light/medium/heavy × stiffness factor 0.3-1.0); TVC ancora necessario.
+- Dataset UI `dynamics/x72_dynamics_ui.json` esportato da `x72_dynamics.py` e incorporato in `Maxwell_Marine_Engine_3D.html` (scheda «Dinamica X72-1.2» del pannello sinistro): slider 63–89 rpm, volano light/medium/heavy, k 0.3/0.5/0.75/1.0, readout e grafico 360°; QA browser conferma gli stessi valori baseline del modello Python.

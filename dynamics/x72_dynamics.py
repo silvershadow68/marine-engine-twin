@@ -575,6 +575,48 @@ def plot_modes(path):
     img.save(path)
 
 
+def export_ui_data(chain: dict) -> dict:
+    """Compact dataset embedded in the digital twin HTML for interactive dynamics."""
+    chains = []
+    for fw in ("light", "medium", "heavy"):
+        for sf in (0.3, 0.5, 0.75, 1.0):
+            c = build_chain(fw, sf)
+            chains.append({
+                "flywheel": fw,
+                "stiffness_factor": sf,
+                "wn2": [float(x) for x in c["wn2"]],
+                "wn_hz": [float(x) for x in c["wn_hz"]],
+                "Phi": [[float(x) for x in row] for row in c["Phi"]],
+                "ks": [float(x) for x in c["ks"]],
+                "j_total": float(c["j_total"]),
+                "k_cyl": float(c["k_cyl"]),
+                "k_fw": float(c["k_fw"]),
+            })
+    gas = {str(nu): [float(np.real(C_GAS[nu])), float(np.imag(C_GAS[nu]))]
+           for nu in range(0, 25)}
+    inertia = {str(nu): [float(np.real(C_INERTIA_89.get(nu, 0.0))),
+                         float(np.imag(C_INERTIA_89.get(nu, 0.0)))]
+               for nu in range(0, 25)}
+    data = {
+        "engine": ENGINE,
+        "rpm_rated": RPM_R1,
+        "rpm_min": 63.0,
+        "rpm_max": 89.0,
+        "mip_bar": MIP_R1_BAR,
+        "n_cyl": N_CYL,
+        "phases_node_deg": [float(x) for x in NODE_PHASES[:6]],
+        "node_labels": NODE_LABELS,
+        "gas_nm": gas,
+        "inertia_89_nm": inertia,
+        "chains": chains,
+        "baseline_mode_hz": [float(x) for x in chain["wn_hz"]],
+        "mean_torque_MNm": float(abs(C_GAS[0]) * N_CYL / 1e6),
+        "validation_error_pct": float(100.0 * (abs(C_GAS[0]) * N_CYL / 1e6 - POWER_R1_MW / (RPM_R1 * 2 * math.pi / 60)) / (POWER_R1_MW / (RPM_R1 * 2 * math.pi / 60))),
+        "damping_zeta": DAMPING_ZETA,
+    }
+    return data
+
+
 def main():
     chain = build_chain()
     val = validate(chain)
@@ -686,6 +728,8 @@ def main():
         "sensitivity": sens,
     }
     (OUT / "x72_dynamics_results.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
+    ui = export_ui_data(chain)
+    (OUT / "x72_dynamics_ui.json").write_text(json.dumps(ui, separators=(",", ":"), ensure_ascii=False))
 
     plot_harmonic_spectrum(C_GAS, C_INERTIA_89, OUT / "harmonic_spectrum.png")
     plot_torque_speed(RPM_R1, OUT / "torque_speed_ripple.png")

@@ -47,6 +47,7 @@ The ZIP is intentionally not committed here. Other large WinGD PDFs/MSIs are als
 ### Outputs
 
 - `dynamics/x72_dynamics_results.json`
+- `dynamics/x72_dynamics_ui.json` (compact dataset embedded in the HTML twin)
 - `dynamics/harmonic_spectrum.png`
 - `dynamics/torque_speed_ripple.png`
 - `dynamics/campbell.png`
@@ -55,7 +56,7 @@ The ZIP is intentionally not committed here. Other large WinGD PDFs/MSIs are als
 
 ## 3D twin
 
-Open `Maxwell_Marine_Engine_3D.html` directly; it is self-contained and needs no network or server. Geometry is a didactic 3-cylinder crosshead engine in SI metres, with 720° cycle, kinematics validation panel and interactive orbit/isolate views.
+Open `Maxwell_Marine_Engine_3D.html` directly; it is self-contained and needs no network or server. Geometry is a didactic 3-cylinder crosshead engine in SI metres, with 360° cycle, kinematics validation and interactive orbit/isolate views. The lower-left panel also contains an embedded **Dinamica X72-1.2** tab: rpm, flywheel and stiffness controls, harmonic torque plot, and readouts computed in-browser from the compact dataset exported by `dynamics/x72_dynamics.py`. That module is a separate WinGD X72-1.2 reference, not the dynamics of the displayed 3-cylinder engine.
 
 To rebuild after editing `src/`:
 
@@ -70,5 +71,5 @@ python3 build.py
 
 - Real OEM data and derived public values are attributed in `research/wingd/FINDINGS.md`.
 - The torsional chain omits propeller, shafting, PTO and torsional damper; speed ripple is engine-only.
-- The 3D twin is a didactic engine, not a 1:1 X72-1.2 geometry model.
+- The 3D twin is a didactic engine, not a 1:1 X72-1.2 geometry model. Its embedded X72-1.2 dynamics tab is a separate reference calculation; the displayed 3-cylinder geometry is not dynamically coupled to it.
 - See `dynamics/X72_1_2_DYNAMICS.md` for validation checks and declared limitations.

@@ -99,9 +99,21 @@ Risposta elastica massima (gas + inerzia):
 
 ## 7. File prodotti
 
-- `dynamics/x72_dynamics.py` — simulazione e grafici;
+- `dynamics/x72_dynamics.py` — simulazione, grafici ed export del dataset UI;
 - `dynamics/x72_dynamics_results.json` — risultati, validazione, sensibilità;
+- `dynamics/x72_dynamics_ui.json` — dataset compatto (20 KB) incorporato nel digital twin: 25 armoniche gas/inertia, 12 catene volano×rigidezza, modi, fasi e validazione;
 - `dynamics/harmonic_spectrum.png`;
 - `dynamics/torque_speed_ripple.png`;
 - `dynamics/campbell.png`;
 - `dynamics/modes.png`.
+
+## 8. Integrazione nel digital twin 3D
+
+Il file `Maxwell_Marine_Engine_3D.html` incorpora `x72_dynamics_ui.json` in fase di build (`build.py`, variabile `window.X72_DYN`). Il pannello sinistro ha la scheda **Dinamica X72-1.2** con:
+
+- slider regime 63–89 rpm;
+- selettori volano (light/medium/heavy) e fattore rigidezza k (0.3/0.5/0.75/1.0, 12 catene);
+- readout coppia media, ripple picco–picco, picco elastico/ordine, modo 1 e incrocio ordine 24;
+- grafico della coppia gas+inerzia su 360° con marker all'angolo corrente.
+
+Il solver nel browser risolve in coordinate modali complesse per gli ordini 1–24 e il ripple rigido; il baseline verificato coincide con il modello Python: coppia media **2.5197 MNm**, ripple **4.815% p-p**, picco elastico **5.2701 MNm (ordine 3)**, modo 1 **28.2138 Hz**, incrocio ordine 24 **70.5346 rpm**. Il modulo è un riferimento X72-1.2 separato, non è accoppiato alla geometria didattica a 3 cilindri mostrata nel twin.

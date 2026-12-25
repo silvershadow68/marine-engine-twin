@@ -1038,6 +1038,25 @@
   });
   document.querySelectorAll('.view-btn').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.view)));
   document.querySelectorAll('#isolateSeg .btn').forEach((b) => b.addEventListener('click', () => setIsolate(Number(b.dataset.cyl))));
+  document.querySelectorAll('.hud-tab').forEach((b) => b.addEventListener('click', () => setHudTab(b.dataset.hud)));
+  $('dynRpm').addEventListener('input', (e) => {
+    if (!DYN_DATA) return;
+    dynState.rpm = Number(e.target.value);
+    dynRecompute();
+    drawDynChart();
+  });
+  $('dynFlywheel').addEventListener('change', (e) => {
+    if (!DYN_DATA) return;
+    dynState.flywheel = e.target.value;
+    dynRecompute();
+    drawDynChart();
+  });
+  $('dynStiff').addEventListener('change', (e) => {
+    if (!DYN_DATA) return;
+    dynState.stiff = Number(e.target.value);
+    dynRecompute();
+    drawDynChart();
+  });
 
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space') { e.preventDefault(); $('playBtn').click(); }
@@ -1127,6 +1146,269 @@
   }
 
   /* --------------------------------------------------------------------------
+     Dinamica torsionale X72-1.2 — modello 6 cilindri, 7 nodi, solo motore
+     Dati gas/masse reali WinGD/EnDyn; J, k, ζ sono stime dichiarate.
+     -------------------------------------------------------------------------- */
+  const DYN_DATA = window.X72_DYN || null;
+  const dynCanvas = $('dynChart');
+  const dynCtx = dynCanvas.getContext('2d');
+  const dynState = {
+    tab: 'cycle',
+    rpm: 89,
+    flywheel: 'medium',
+    stiff: 1.0,
+    chain: null,
+    gasRe: new Float64Array(25),
+    gasIm: new Float64Array(25),
+    inertiaRe: new Float64Array(25),
+    inertiaIm: new Float64Array(25),
+    phases: new Float64Array(6),
+    torqueWave: new Float64Array(360),
+    speedWave: new Float64Array(720),
+    meanMNm: 0,
+    ripplePct: 0,
+    rippleRmsPct: 0,
+    maxSpringMNm: 0,
+    maxSpringOrder: 0,
+    maxNodeMrad: 0,
+    mode1Hz: 0,
+    critical24Rpm: 0,
+    modeHz: []
+  };
+
+  function dynFindChain() {
+    if (!DYN_DATA) return null;
+    let best = null, bestErr = Infinity;
+    for (const c of DYN_DATA.chains) {
+      if (c.flywheel !== dynState.flywheel) continue;
+      const err = Math.abs(c.stiffness_factor - dynState.stiff);
+      if (err < bestErr) { bestErr = err; best = c; }
+    }
+    return best;
+  }
+
+  function dynInit() {
+    if (!DYN_DATA) return;
+    for (let nu = 0; nu <= 24; nu++) {
+      const g = DYN_DATA.gas_nm[String(nu)] || [0, 0];
+      const i = DYN_DATA.inertia_89_nm[String(nu)] || [0, 0];
+      dynState.gasRe[nu] = g[0]; dynState.gasIm[nu] = g[1];
+      dynState.inertiaRe[nu] = i[0]; dynState.inertiaIm[nu] = i[1];
+    }
+    for (let k = 0; k < 6; k++) dynState.phases[k] = deg2rad(DYN_DATA.phases_node_deg[k]);
+    dynState.rpm = DYN_DATA.rpm_rated || 89;
+    dynRecompute();
+    $('dynRpm').value = String(dynState.rpm);
+    setHudTab('cycle');
+    resizeDynChart();
+    drawDynChart();
+  }
+
+  function dynRecompute() {
+    if (!DYN_DATA) return;
+    dynState.chain = dynFindChain();
+    const chain = dynState.chain;
+    if (!chain) return;
+    const data = DYN_DATA;
+    const omega = dynState.rpm * 2 * Math.PI / 60;
+    const scaleI = Math.pow(dynState.rpm / data.rpm_rated, 2);
+    const zeta = data.damping_zeta;
+    const phi = chain.Phi;             // 7 x 6, nodal rows, modal columns
+    const wn2 = chain.wn2;             // 6 elastic modal eigenvalues
+    const ks = chain.ks;               // 6 springs
+    const jtot = chain.j_total;
+
+    // total complex coefficient per order, including 6 cylinder phases
+    const ctotRe = new Float64Array(25), ctotIm = new Float64Array(25);
+    for (let nu = 0; nu <= 24; nu++) {
+      const cRe = dynState.gasRe[nu] + (nu > 0 ? dynState.inertiaRe[nu] * scaleI : 0);
+      const cIm = dynState.gasIm[nu] + (nu > 0 ? dynState.inertiaIm[nu] * scaleI : 0);
+      let sr = 0, si = 0;
+      for (let i = 0; i < 6; i++) {
+        const a = nu * dynState.phases[i];
+        sr += Math.cos(a); si += Math.sin(a);
+      }
+      ctotRe[nu] = cRe * sr - cIm * si;
+      ctotIm[nu] = cRe * si + cIm * sr;
+    }
+    dynState.meanMNm = ctotRe[0] / 1e6;
+
+    // torque waveform over 360 deg (one 2-stroke cycle)
+    for (let k = 0; k < 360; k++) {
+      const th = deg2rad(k);
+      let sum = ctotRe[0] / 1e6; // mean/order 0
+      for (let nu = 1; nu <= 24; nu++) {
+        sum += (ctotRe[nu] * Math.cos(nu * th) - ctotIm[nu] * Math.sin(nu * th)) / 1e6;
+      }
+      dynState.torqueWave[k] = sum;
+    }
+
+    // speed ripple: rigid-body response to net torque harmonics
+    const zero = new Float64Array(720);
+    dynState.speedWave.set(zero);
+    for (let nu = 1; nu <= 24; nu++) {
+      const amp = Math.hypot(ctotRe[nu], ctotIm[nu]);
+      if (amp < 1e-9) continue;
+      const phaseT = Math.atan2(ctotIm[nu], ctotRe[nu]);
+      const aSpeed = amp / (nu * omega * jtot);
+      for (let k = 0; k < 720; k++) {
+        const th = deg2rad(k * 0.5);
+        dynState.speedWave[k] += aSpeed * Math.cos(nu * th + phaseT - Math.PI / 2);
+      }
+    }
+    let smin = 1e9, smax = -1e9, ssq = 0;
+    for (let k = 0; k < 720; k++) {
+      const v = dynState.speedWave[k];
+      smin = Math.min(smin, v); smax = Math.max(smax, v); ssq += v * v;
+    }
+    const pp = smax - smin;
+    dynState.ripplePct = 100 * pp / omega;
+    dynState.rippleRmsPct = 100 * Math.sqrt(ssq / 720) / omega;
+
+    // torsional elastic response, order by order
+    let peakMNm = 0, peakOrder = 0, peakNode = 0;
+    for (let nu = 1; nu <= 24; nu++) {
+      const cRe = dynState.gasRe[nu] + dynState.inertiaRe[nu] * scaleI;
+      const cIm = dynState.gasIm[nu] + dynState.inertiaIm[nu] * scaleI;
+      const FRe = new Float64Array(7), FIm = new Float64Array(7);
+      for (let i = 0; i < 6; i++) {
+        const a = nu * dynState.phases[i];
+        const ca = Math.cos(a), sa = Math.sin(a);
+        FRe[i] = cRe * ca - cIm * sa;
+        FIm[i] = cRe * sa + cIm * ca;
+      }
+      // modal coordinates q_j = (Phi^T F)_j / (wn_j^2 - we^2 + i 2 zeta wn we)
+      const we = nu * omega;
+      const qRe = new Float64Array(6), qIm = new Float64Array(6);
+      for (let j = 0; j < 6; j++) {
+        let mfRe = 0, mfIm = 0;
+        for (let i = 0; i < 7; i++) {
+          const p = phi[i][j];
+          mfRe += p * FRe[i]; mfIm += p * FIm[i];
+        }
+        const denRe = wn2[j] - we * we;
+        const denIm = 2 * zeta * Math.sqrt(wn2[j]) * we;
+        const d2 = denRe * denRe + denIm * denIm;
+        qRe[j] = (mfRe * denRe + mfIm * denIm) / d2;
+        qIm[j] = (mfIm * denRe - mfRe * denIm) / d2;
+      }
+      const thRe = new Float64Array(7), thIm = new Float64Array(7);
+      for (let i = 0; i < 7; i++) {
+        let tr = 0, ti = 0;
+        for (let j = 0; j < 6; j++) {
+          const p = phi[i][j];
+          tr += p * qRe[j]; ti += p * qIm[j];
+        }
+        thRe[i] = tr; thIm[i] = ti;
+        peakNode = Math.max(peakNode, Math.hypot(tr, ti));
+      }
+      for (let s = 0; s < 6; s++) {
+        const sr = thRe[s] - thRe[s + 1], si = thIm[s] - thIm[s + 1];
+        const torque = ks[s] * Math.hypot(sr, si) / 1e6;
+        if (torque > peakMNm) { peakMNm = torque; peakOrder = nu; }
+      }
+    }
+    dynState.maxSpringMNm = peakMNm;
+    dynState.maxSpringOrder = peakOrder;
+    dynState.maxNodeMrad = peakNode * 1e3;
+    dynState.modeHz = chain.wn_hz.map((h) => h);
+    dynState.mode1Hz = dynState.modeHz[0];
+    dynState.critical24Rpm = dynState.mode1Hz * 60 / 24;
+
+    $('dynRpmVal').textContent = String(Math.round(dynState.rpm));
+    $('dynMean').textContent = dynState.meanMNm.toFixed(2);
+    $('dynRipple').textContent = dynState.ripplePct.toFixed(2);
+    $('dynPeak').textContent = dynState.maxSpringMNm.toFixed(2);
+    $('dynPeakOrd').textContent = 'ord. ' + dynState.maxSpringOrder;
+    $('dynMode1').textContent = dynState.mode1Hz.toFixed(1);
+    $('dynCrit').textContent = 'ord.24 @' + dynState.critical24Rpm.toFixed(1);
+    $('dynStatus').textContent = Math.round(dynState.rpm) + ' rpm · ' + dynState.flywheel + ' · k ' + dynState.stiff.toFixed(2) + '×';
+  }
+
+  function setHudTab(tab) {
+    dynState.tab = tab;
+    const cycle = $('hudCycle'), dyn = $('hudDyn');
+    if (cycle) cycle.classList.toggle('hidden', tab !== 'cycle');
+    if (dyn) dyn.classList.toggle('hidden', tab !== 'dyn');
+    document.querySelectorAll('.hud-tab').forEach((b) => b.classList.toggle('active', b.dataset.hud === tab));
+    if (tab === 'dyn') {
+      resizeDynChart();
+      drawDynChart();
+    }
+  }
+
+  function resizeDynChart() {
+    if (!dynCanvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = dynCanvas.clientWidth || 272, h = dynCanvas.clientHeight || 106;
+    dynCanvas.width = Math.round(w * dpr);
+    dynCanvas.height = Math.round(h * dpr);
+    dynCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function drawDynChart() {
+    if (!dynCanvas || !dynState.chain) return;
+    const w = dynCanvas.clientWidth || 272, h = dynCanvas.clientHeight || 106;
+    dynCtx.clearRect(0, 0, w, h);
+    const L = 30, R = 8, T = 10, B = 18;
+    const x0 = L, x1 = w - R, y0 = h - B, y1 = T;
+    let vmax = 0;
+    for (let k = 0; k < 360; k++) vmax = Math.max(vmax, dynState.torqueWave[k]);
+    const ymax = Math.max(3.0, Math.ceil(vmax * 1.12));
+    const X = (deg) => x0 + (x1 - x0) * deg / 360;
+    const Y = (val) => y0 - (y0 - y1) * clamp(val, 0, ymax) / ymax;
+    dynCtx.lineWidth = 0.6;
+    dynCtx.strokeStyle = 'rgba(129,193,224,.14)';
+    for (let k = 1; k <= 3; k++) {
+      const gx = x0 + (x1 - x0) * k / 4;
+      dynCtx.beginPath(); dynCtx.moveTo(gx, y1); dynCtx.lineTo(gx, y0); dynCtx.stroke();
+    }
+    for (let k = 1; k <= 3; k++) {
+      const gy = y1 + (y0 - y1) * k / 4;
+      dynCtx.beginPath(); dynCtx.moveTo(x0, gy); dynCtx.lineTo(x1, gy); dynCtx.stroke();
+    }
+    dynCtx.strokeStyle = 'rgba(129,193,224,.42)';
+    dynCtx.lineWidth = 1;
+    dynCtx.beginPath(); dynCtx.moveTo(x0, y1); dynCtx.lineTo(x0, y0); dynCtx.lineTo(x1, y0); dynCtx.stroke();
+    dynCtx.fillStyle = 'rgba(150,177,194,.86)';
+    dynCtx.font = '8px ui-monospace, monospace';
+    dynCtx.fillText('MNm', x0 - 26, y1 + 4);
+    dynCtx.fillText('0', x0 - 3, y0 + 12);
+    dynCtx.fillText(String(ymax), x0 - 19, y1 + 6);
+    dynCtx.fillText('0°', x0, y0 + 13);
+    dynCtx.fillText('180°', x0 + (x1 - x0) * 0.5 - 10, y0 + 13);
+    dynCtx.fillText('360°', x1 - 18, y0 + 13);
+    // mean line
+    dynCtx.save();
+    dynCtx.setLineDash([4, 3]);
+    dynCtx.strokeStyle = 'rgba(231,165,104,.72)';
+    dynCtx.lineWidth = 1;
+    dynCtx.beginPath(); dynCtx.moveTo(x0, Y(dynState.meanMNm)); dynCtx.lineTo(x1, Y(dynState.meanMNm)); dynCtx.stroke();
+    dynCtx.restore();
+    // waveform
+    dynCtx.strokeStyle = '#7dd3fc';
+    dynCtx.lineWidth = 1.5;
+    dynCtx.lineJoin = 'round';
+    dynCtx.beginPath();
+    for (let k = 0; k < 360; k++) {
+      const px = X(k), py = Y(dynState.torqueWave[k]);
+      if (k === 0) dynCtx.moveTo(px, py); else dynCtx.lineTo(px, py);
+    }
+    dynCtx.stroke();
+    // marker at current crank angle
+    const th = mod360(state.thetaDeg);
+    const idx = Math.round(th) % 360;
+    const mx = X(th), my = Y(dynState.torqueWave[idx]);
+    dynCtx.strokeStyle = 'rgba(125,211,252,.38)';
+    dynCtx.lineWidth = 0.8;
+    dynCtx.beginPath(); dynCtx.moveTo(mx, y1); dynCtx.lineTo(mx, y0); dynCtx.stroke();
+    dynCtx.beginPath();
+    dynCtx.arc(mx, my, 2.8, 0, Math.PI * 2);
+    dynCtx.fillStyle = '#e8f8ff'; dynCtx.fill();
+    // compact legend is in the HTML footer; keep chart uncluttered
+  }
+
+  /* --------------------------------------------------------------------------
      Esplosione, animazione, loop
      -------------------------------------------------------------------------- */
   function applyExplode(t) {
@@ -1160,6 +1442,7 @@
     // rotore turbo: proporzionale alla velocità, visivamente lento
     rotor.rotation.x = deg2rad(state.thetaDeg * 7.5);
     drawPV(state.isolate >= 0 ? state.isolate : 0);
+    if (dynState.tab === 'dyn') drawDynChart();
     renderer.render(scene, camera);
     requestAnimationFrame(animate);
   }
@@ -1169,6 +1452,7 @@
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
     resizePV();
+    if (dynState.tab === 'dyn') { resizeDynChart(); drawDynChart(); }
   });
 
   /* --------------------------------------------------------------------------
@@ -1257,6 +1541,36 @@
     setAngle(deg) { state.running = false; state.thetaDeg = mod360(deg); $('playBtn').textContent = 'Avvia'; updateKinematics(); },
     setMode,
     setIsolate,
+    setHudTab,
+    dynState,
+    setDynamics(opts = {}) {
+      if (opts.rpm !== undefined) { dynState.rpm = clamp(Number(opts.rpm), 63, 89); $('dynRpm').value = String(Math.round(dynState.rpm)); }
+      if (opts.flywheel !== undefined) { dynState.flywheel = opts.flywheel; $('dynFlywheel').value = opts.flywheel; }
+      const sf = opts.stiffness !== undefined ? opts.stiffness : opts.stiff;
+      if (sf !== undefined) { dynState.stiff = Number(sf); $('dynStiff').value = String(dynState.stiff); }
+      dynRecompute();
+      drawDynChart();
+      return this.getDynamicsSnapshot();
+    },
+    getDynamicsSnapshot() {
+      return {
+        engine: DYN_DATA ? DYN_DATA.engine : null,
+        rpm: dynState.rpm,
+        flywheel: dynState.flywheel,
+        stiffness_factor: dynState.stiff,
+        mean_torque_MNm: dynState.meanMNm,
+        ripple_pp_pct: dynState.ripplePct,
+        ripple_rms_pct: dynState.rippleRmsPct,
+        max_spring_MNm: dynState.maxSpringMNm,
+        max_spring_order: dynState.maxSpringOrder,
+        max_node_mrad: dynState.maxNodeMrad,
+        mode1_hz: dynState.mode1Hz,
+        critical_order24_rpm: dynState.critical24Rpm,
+        mode_hz: dynState.modeHz.slice(),
+        torque_wave_MNm: Array.from(dynState.torqueWave),
+        speed_wave_rad_s: Array.from(dynState.speedWave)
+      };
+    },
     validateKinematics,
     validatePhases,
     pressureAt,
@@ -1267,7 +1581,7 @@
       updateKinematics();
       renderer.render(scene, camera);
     },
-    renderNow() { updateKinematics(); renderer.render(scene, camera); },
+    renderNow() { updateKinematics(); drawPV(state.isolate >= 0 ? state.isolate : 0); if (dynState.tab === 'dyn') drawDynChart(); renderer.render(scene, camera); },
     getSnapshot() {
       return cylData.map((d) => ({
         alpha: d.alpha,
@@ -1282,6 +1596,7 @@
   };
 
   // start: primo frame sincrono, poi ciclo di animazione
+  dynInit();
   applyExplode(0);
   updateKinematics();
   drawPV(0);
