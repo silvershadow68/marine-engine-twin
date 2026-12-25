@@ -23,7 +23,37 @@
   const phases = UI.phases_node_deg.map(deg2rad);
   const NODE_LABELS = UI.node_labels.slice();
   const FW_LABELS = { light: 'light', medium: 'medium', heavy: 'heavy' };
-  const st = { rpm: 89, fw: 'medium', stiff: 1, chart: 'elastic', mode: 0 };
+  const VIEW_META = {
+    overview: {
+      title: 'Panoramica',
+      sub: '6X72-1.2 FCV2 · R1 · 89 rpm · MIP 21 bar · gas/masse pubblici WinGD/EnDyn + J, k, ζ dichiarati come stime'
+    },
+    sweep: {
+      title: 'Sweep di esercizio',
+      sub: 'Regime 63–89 rpm · volano × rigidezza k · gas rt_602a + inerzia m_osc · 6 cilindri'
+    },
+    response: {
+      title: 'Risposta armonica',
+      sub: 'Ordini 1–24 · picco elastico o coppia netta · gas+inerzia vs solo gas'
+    },
+    modes: {
+      title: 'Modi elastici',
+      sub: '7 nodi · Φ normalizzati in massa · sei modi del modello free-free'
+    },
+    sensitivity: {
+      title: 'Sensibilità',
+      sub: 'Volano light/medium/heavy × fattore rigidezza 0.3–1.0 · intervallo del modo 1'
+    },
+    validation: {
+      title: 'Validazione',
+      sub: 'Controlli numerici del modello Python · coerenza, ortogonalità, residuo, cancellazione'
+    },
+    provenance: {
+      title: 'Provenienza',
+      sub: 'Dati reali WinGD/EnDyn vs stime dichiarate · perimetro e fonti'
+    }
+  };
+  const st = { rpm: 89, fw: 'medium', stiff: 1, chart: 'elastic', mode: 0, panel: 'overview' };
   let chain = null;
   let calc = null;
 
@@ -496,6 +526,21 @@
     }).join('');
   }
 
+  function setPanel(name) {
+    if (!VIEW_META[name]) return snapshot();
+    st.panel = name;
+    document.querySelectorAll('.view').forEach((v) => {
+      v.hidden = v.dataset.view !== name;
+    });
+    document.querySelectorAll('#dashNav .sb-item').forEach((b) => {
+      b.classList.toggle('active', b.dataset.view === name);
+    });
+    $('pageTitle').innerHTML = 'X72-1.2 <span>' + VIEW_META[name].title + '</span>';
+    $('pageSub').textContent = VIEW_META[name].sub;
+    requestAnimationFrame(() => { if (calc) drawAll(); });
+    return snapshot();
+  }
+
   function setState(opts) {
     if (opts.rpm !== undefined) st.rpm = clamp(Number(opts.rpm), UI.rpm_min, UI.rpm_max);
     if (opts.fw !== undefined) st.fw = opts.fw;
@@ -513,6 +558,7 @@
 
   function snapshot() {
     return {
+      panel: st.panel,
       rpm: st.rpm, flywheel: st.fw, stiffness_factor: st.stiff,
       chart_mode: st.chart, mode: st.mode + 1,
       mean_torque_MNm: calc.mean,
@@ -552,14 +598,19 @@
       drawResponse();
     });
   });
+  document.querySelectorAll('#dashNav .sb-item').forEach((b) => {
+    b.addEventListener('click', () => setPanel(b.dataset.view));
+  });
   window.addEventListener('resize', () => { if (calc) drawAll(); });
 
   syncControls();
   recompute();
+  setPanel(st.panel);
 
   window.__dashboard = {
     state: st,
     setState,
+    setPanel,
     setChartMode(mode) { st.chart = mode; updateTexts(); drawResponse(); return snapshot(); },
     setMode(i) { st.mode = clamp(Number(i), 1, 6) - 1; updateTexts(); drawMode(); return snapshot(); },
     recompute,

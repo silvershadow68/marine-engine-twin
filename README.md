@@ -56,7 +56,7 @@ The ZIP is intentionally not committed here. Other large WinGD PDFs/MSIs are als
 - `dynamics/campbell.png`
 - `dynamics/modes.png`
 - `dynamics/X72_1_2_DYNAMICS.md`
-- `X72_1_2_Dashboard.html` — dashboard UI (rpm, flywheel/stiffness sweep, harmonic response, modes, sensitivity heatmap, validation, provenance)
+- `X72_1_2_Dashboard.html` — dashboard UI (sidebar sinistra con sette voci sempre visibili + pannello selezionato a destra: Panoramica, Sweep, Risposta armonica, Modi, Sensibilità, Validazione, Provenienza)
 - `X72_1_2_Report.html`, `X72_1_2_Report.pdf`, `REPORT_X72_1_2.md` — technical report and figures
 
 ## Report and dashboard

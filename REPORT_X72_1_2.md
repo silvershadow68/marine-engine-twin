@@ -149,21 +149,22 @@ La scheda è un **modulo di riferimento X72-1.2 separato**, non la dinamica del 
 
 ## 7. Dashboard UI
 
-La nuova dashboard `X72_1_2_Dashboard.html` (92 KB, autonoma, offline; generata da `build_dashboard.py` da `src/dashboard_template.html`, `src/dashboard.js` e dai due JSON) è il cruscotto di lettura e confronto del modello:
+La nuova dashboard `X72_1_2_Dashboard.html` (102 KB, autonoma, offline; generata da `build_dashboard.py` da `src/dashboard_template.html`, `src/dashboard.js` e dai due JSON) è il cruscotto di lettura e confronto del modello. La UI segue una organizzazione a **sidebar sinistra persistente + contenuto selezionato a destra**: il menu elenca sette voci sempre visibili e la vista attiva mostra un solo pannello:
 
-- sei indicatori chiave (potenza/regime, coppia media, picco elastico, ripple, modo 1, incrocio ordine 24);
+- **Panoramica**: sei indicatori chiave (potenza/regime, coppia media, picco elastico, ripple, modo 1, incrocio ordine 24) più stato del modello e perimetro dati/stime;
 - **Sweep di esercizio**: slider 63–89 rpm, selezione volano e k, readout e grafico coppia gas+inerzia su 360°;
 - **Risposta armonica**: barre per ordine 1–24, scala log, serie gas+inerzia vs solo gas, toggle coppia netta;
 - **Modi elastici**: selettore M1–M6 e forma del modo su 7 nodi;
 - **Sensibilità modo 1**: heatmap 3 volani × 4 fattori k, celle cliccabili che applicano la catena;
-- **Validazione numerica** e **provenienza dati** (reali vs stime) con fonti;
-- collegamenti a digital twin e report; limite dichiarato in pagina.
+- **Validazione numerica**;
+- **Provenienza dati** (reali vs stime) con fonti e limiti dichiarati;
+- collegamenti a digital twin e report nella sidebar e nell’header.
 
-**QA browser eseguita** (Chromium headless 1440×900 e 1460×1500): nessun errore JavaScript; baseline dashboard uguale a Python; slider 63 rpm → ripple 9,8268% e picco 3,9558 MNm; catena light/k 0,3 → modo 1 18,7435 Hz, ripple 11,6384%, picco 4,0170 MNm; click coppia netta, M3 e cella heatmap applicano correttamente la catena; reset a medium/k 1 restituisce il baseline.
+**QA browser eseguita** (Chromium headless 1440×900 e 390×844): sidebar `position:sticky` a sinistra (h 900 al desktop, h 147 in layout mobile compatto), sette voci di menu e una sola vista visibile alla volta; click su ogni voce aggiorna il pannello e il titolo; canvas ridimensionati (Sweep 1010×220, Risposta 1010×280, Modi 1010×240); nessun errore JavaScript e nessun overflow orizzontale su mobile (docW 375 su viewport 390); baseline dashboard uguale a Python (2,5197 MNm; 4,8153% p-p; 5,2701 MNm ord. 3; 28,2138 Hz; 70,5346 rpm); slider 63 rpm → ripple 9,8268% e picco 3,9558 MNm; click coppia netta, M3 e cella heatmap applicano correttamente la catena; reset a medium/k 1 restituisce il baseline.
 
-![Dashboard X72-1.2 — vista completa](shots/dashboard_full.png)
+![Dashboard X72-1.2 — Sweep con sidebar](shots/dashboard_full.png)
 
-![Dashboard X72-1.2 — testata](shots/dashboard_top.png)
+![Dashboard X72-1.2 — Panoramica con sidebar](shots/dashboard_top.png)
 
 ## 8. Limiti dichiarati
 

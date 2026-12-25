@@ -17,16 +17,39 @@ body{background:radial-gradient(900px 520px at 82% -8%,rgba(56,189,248,.06),tran
   color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a{color:inherit}
-.topbar{max-width:1320px;margin:0 auto;padding:22px 24px 16px;display:flex;justify-content:space-between;
-  align-items:flex-end;gap:20px;flex-wrap:wrap}
-.brand{min-width:280px}
-.brand .eyebrow{font-size:10px;letter-spacing:.30em;color:var(--muted);text-transform:uppercase;
-  display:flex;align-items:center;gap:10px}
-.brand .eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,var(--accent),transparent)}
-.brand h1{margin:9px 0 4px;font-size:23px;font-weight:650;letter-spacing:.01em;color:#e9f4fb;line-height:1.15}
-.brand h1 span{font-weight:400;color:var(--amber)}
-.brand .sub{font-size:11px;line-height:1.5;color:#9db2c1}
-.brand .sub b{color:var(--amber);font-weight:600}
+.shell{max-width:1320px;margin:0 auto;padding:0 24px 0;display:grid;grid-template-columns:214px minmax(0,1fr);gap:18px;align-items:start}
+.sidebar{position:sticky;top:0;height:100vh;min-height:0;display:flex;flex-direction:column;gap:18px;
+  padding:24px 14px 16px;background:rgba(8,15,20,.9);border:1px solid var(--line);border-top:0;border-left:0;
+  border-radius:0 0 14px 0;overflow:auto;z-index:5}
+.sb-brand{padding-bottom:13px;border-bottom:1px solid rgba(129,193,224,.12)}
+.sb-kicker{font-size:8px;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:8px}
+.sb-kicker::before{content:"";width:18px;height:1px;background:linear-gradient(90deg,var(--accent),transparent)}
+.sb-title{font-size:21px;line-height:1.1;font-weight:650;color:#edf7ff;margin-top:7px;letter-spacing:.01em}
+.sb-sub{font-size:9px;color:var(--muted);margin-top:3px;line-height:1.35}
+.sb-nav{display:flex;flex-direction:column;gap:2px;flex:1;padding-top:2px}
+.sb-item{appearance:none;border:0;border-left:2px solid transparent;background:transparent;color:#8fa6b7;
+  font:inherit;font-size:10.5px;line-height:1.2;text-align:left;display:flex;align-items:center;gap:8px;
+  width:100%;padding:9px 9px 9px 10px;border-radius:0 8px 8px 0;cursor:pointer;transition:background .14s,color .14s,border-color .14s}
+.sb-item:hover{color:#dff3ff;background:rgba(19,42,55,.45)}
+.sb-item .sb-num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:8px;color:#5f7787;width:18px;letter-spacing:.02em}
+.sb-item.active{background:rgba(30,78,102,.52);border-left-color:var(--accent);color:#f0fbff}
+.sb-item.active .sb-num{color:var(--accent)}
+.sb-foot{border-top:1px solid rgba(129,193,224,.12);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.sb-foot .chip{align-self:flex-start}
+.sb-meta{font-size:8.5px;line-height:1.55;color:var(--dim)}
+.sb-links{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.sb-links a{font-size:9.5px;text-decoration:none;color:var(--accent);line-height:1.3}
+.sb-links a:hover{text-decoration:underline}
+.sb-note{font-size:8px;line-height:1.5;color:#6f8798;margin-top:2px}
+.content{min-width:0;padding:20px 0 34px}
+.content-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+.head-copy{min-width:280px;flex:1 1 480px}
+.head-copy .eyebrow{font-size:10px;letter-spacing:.30em;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.head-copy .eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,var(--accent),transparent)}
+.head-copy h1{margin:9px 0 4px;font-size:23px;font-weight:650;letter-spacing:.01em;color:#e9f4fb;line-height:1.15}
+.head-copy h1 span{font-weight:400;color:var(--amber)}
+.head-copy .sub{font-size:11px;line-height:1.5;color:#9db2c1}
+.head-copy .sub b{color:var(--amber);font-weight:600}
 .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:2px}
 .status{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.14em;
   text-transform:uppercase;color:var(--green);border:1px solid rgba(98,214,165,.26);
@@ -39,7 +62,7 @@ a{color:inherit}
 .btn:hover{border-color:rgba(125,211,252,.5);background:rgba(24,48,62,.72);color:#eff9ff}
 .btn.amber{border-color:rgba(231,165,104,.28);color:#e8c39b}
 .btn.amber:hover{border-color:rgba(231,165,104,.62);background:rgba(82,53,27,.5);color:#fff1dd}
-main{max-width:1320px;margin:0 auto;padding:0 24px 36px}
+.view[hidden]{display:none}
 .kpi-strip{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);
   border-bottom:1px solid var(--line);background:rgba(8,15,20,.56);border-radius:10px;overflow:hidden}
 .metric{padding:11px 13px 10px;min-width:0;border-right:1px solid rgba(129,193,224,.10)}
@@ -49,9 +72,12 @@ main{max-width:1320px;margin:0 auto;padding:0 24px 36px}
   font-size:18px;color:#e6f5ff;margin-top:4px;line-height:1.1;white-space:nowrap}
 .metric .v small{font-size:9px;color:var(--amber);font-family:inherit}
 .metric .s{display:block;font-size:8.8px;color:#8ea5b6;margin-top:4px;line-height:1.35}
-.layout{display:grid;gap:13px;grid-template-columns:394px minmax(0,1fr);margin-top:13px}
-.layout.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.layout.three{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:13px}
+.summary-list{margin:0;padding-left:15px;font-size:9.6px;line-height:1.55;color:#b1c5d2}
+.summary-list li{margin-bottom:6px}
+.summary-list li:last-child{margin-bottom:0}
+.summary-list b{color:#d8e9f4;font-weight:600}
+.summary-list code{font-family:ui-monospace,monospace;color:#b9d6e7;font-size:8.8px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 14px 12px;
   box-shadow:0 16px 40px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.03);min-width:0}
 .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
@@ -66,11 +92,11 @@ main{max-width:1320px;margin:0 auto;padding:0 24px 36px}
 .seg button:hover{color:#dff3ff}
 .seg button.active{background:rgba(30,78,102,.62);color:#effaff;box-shadow:inset 0 0 0 1px rgba(125,211,252,.34)}
 .slider-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.slider-val{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:20px;color:var(--accent);line-height:1}
-.slider-val span{font-size:20px}
+.slider-val{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:22px;color:var(--accent);line-height:1}
+.slider-val span{font-size:22px}
 .slider-sub{font-size:9px;color:var(--dim);letter-spacing:.03em}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;
-  background:linear-gradient(90deg,rgba(125,211,252,.7),rgba(125,211,252,.18));outline:none;margin:9px 0 4px}
+  background:linear-gradient(90deg,rgba(125,211,252,.7),rgba(125,211,252,.18));outline:none;margin:10px 0 4px}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
   background:#d9f2ff;border:2px solid #0d2532;box-shadow:0 0 0 3px rgba(125,211,252,.18),0 2px 8px rgba(0,0,0,.5);cursor:pointer}
 input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#d9f2ff;border:2px solid #0d2532;cursor:pointer}
@@ -78,8 +104,8 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 .selectrow label{display:flex;flex-direction:column;gap:3px;font-size:8px;letter-spacing:.12em;
   text-transform:uppercase;color:var(--dim)}
 .selectrow select{width:100%;appearance:none;border:1px solid rgba(129,193,224,.18);
-  background:rgba(10,24,32,.85);color:#d5e9f5;font:inherit;font-size:9.5px;padding:5px 7px;border-radius:7px;cursor:pointer}
-.readouts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+  background:rgba(10,24,32,.85);color:#d5e9f5;font:inherit;font-size:9.5px;padding:6px 8px;border-radius:7px;cursor:pointer}
+.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
 .readout{border:1px solid rgba(129,193,224,.12);background:var(--panel-2);border-radius:8px;padding:6px 8px;min-width:0}
 .readout .k{display:block;font-size:8px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
 .readout .v{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -89,9 +115,9 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 .readout.am .v{color:#ffd8a8}
 canvas{display:block;width:100%;border-radius:9px;border:1px solid rgba(129,193,224,.12);
   background:rgba(4,9,13,.62);margin-top:9px}
-#torqueChart{height:176px}
-#responseChart{height:246px}
-#modeChart{height:188px}
+#torqueChart{height:220px}
+#responseChart{height:280px}
+#modeChart{height:240px}
 .chart-foot{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#8fa6b7;margin-top:5px}
 .chart-foot span:last-child{text-align:right}
 .micro{font-size:9.1px;line-height:1.45;color:#b0c8d7;margin-top:7px;padding-top:6px;
@@ -104,16 +130,15 @@ canvas{display:block;width:100%;border-radius:9px;border:1px solid rgba(129,193,
   color:#8fa6b7;font:inherit;font-size:9px;padding:4px 7px;border-radius:6px;cursor:pointer}
 .mode-tabs button:hover{color:#dff3ff;border-color:rgba(125,211,252,.4)}
 .mode-tabs button.active{border-color:rgba(125,211,252,.6);background:rgba(30,78,102,.62);color:#effaff}
-.heatmap{display:grid;grid-template-columns:66px repeat(4,1fr);gap:4px}
+.heatmap{display:grid;grid-template-columns:72px repeat(4,1fr);gap:4px;max-width:820px}
 .hm-corner,.hm-col,.hm-row{font-size:8px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;
   display:flex;align-items:center}
 .hm-col{justify-content:center;padding-bottom:1px}
 .hm-row{justify-content:flex-start}
 .hm-cell{appearance:none;border:1px solid rgba(129,193,224,.15);border-radius:7px;background:rgba(7,15,21,.6);
   color:#d8e9f4;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;
-  padding:7px 4px;cursor:pointer;text-align:center;min-height:34px;transition:border-color .14s,background .14s}
+  padding:8px 4px;cursor:pointer;text-align:center;min-height:36px;transition:border-color .14s,background .14s}
 .hm-cell:hover{border-color:rgba(125,211,252,.55)}
-.hm-cell small{display:block;font-size:7px;color:var(--dim);margin-top:1px;letter-spacing:.05em}
 .hm-cell.is-current{border-color:rgba(231,165,104,.78);box-shadow:inset 0 0 0 1px rgba(231,165,104,.28);
   color:#fff0dc;background:rgba(82,53,27,.5)}
 .hm-cell.is-baseline::after{content:"base";display:block;font-size:7px;color:var(--amber);margin-top:1px}
@@ -143,146 +168,229 @@ canvas{display:block;width:100%;border-radius:9px;border:1px solid rgba(129,193,
 .foot-box.src a:hover{text-decoration:underline}
 .foot-box .src-line{margin-bottom:3px}
 @media(max-width:1080px){
-  .layout{grid-template-columns:1fr}
-  .layout.two,.layout.three,.footer{grid-template-columns:1fr}
+  .shell{grid-template-columns:190px minmax(0,1fr);gap:14px;padding:0 16px 0}
+  .overview-grid,.footer{grid-template-columns:1fr}
   .kpi-strip{grid-template-columns:repeat(3,1fr)}
   .metric:nth-child(3){border-right:0}
+  .readouts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:640px){
-  .topbar{padding:18px 16px 14px}
-  main{padding:0 16px 28px}
+@media(max-width:860px){
+  .shell{display:block;padding:0 16px 0}
+  .sidebar{position:sticky;top:0;height:auto;min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;
+    gap:10px;padding:10px 12px;border:1px solid var(--line);border-top:0;border-left:1px solid var(--line);
+    border-radius:0 0 12px 12px;overflow:visible;z-index:20;margin:0 -16px;}
+  .sb-brand{padding-bottom:0;border-bottom:0;flex:0 0 auto}
+  .sb-title{font-size:16px;margin-top:4px}
+  .sb-sub{display:none}
+  .sb-nav{flex-direction:row;flex-wrap:wrap;flex:1 1 100%;width:100%;padding-top:0;gap:2px}
+  .sb-item{border-left:0;border-bottom:2px solid transparent;width:auto;padding:6px 7px;border-radius:8px 8px 0 0}
+  .sb-item .sb-num{display:none}
+  .sb-item.active{border-bottom-color:var(--accent);border-left-color:transparent;border-radius:8px 8px 0 0}
+  .sb-foot{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;border-top:0;padding-top:0;margin-left:0;width:100%}
+  .sb-links{flex-direction:row;gap:9px}
+  .sb-meta,.sb-note{display:none}
+  .content{padding-top:16px}
   .kpi-strip{grid-template-columns:1fr 1fr}
   .metric{border-right:0;border-bottom:1px solid rgba(129,193,224,.08)}
   .prov-two{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .content-head{align-items:flex-start}
+  .head-copy h1{font-size:21px}
+  .heatmap{grid-template-columns:60px repeat(4,1fr)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <div class="eyebrow">Maxwell · Aletheia · Monitor dinamica</div>
-    <h1>X72-1.2 <span>Dinamica torsionale</span></h1>
-    <div class="sub"><b>6X72-1.2 FCV2 · R1</b> · 89 rpm · MIP 21 bar · gas/masse pubblici WinGD/EnDyn + J, k, ζ dichiarati come stime</div>
-  </div>
-  <div class="actions">
-    <span class="status"><i></i>baseline verificata</span>
-    <a class="btn" href="./Maxwell_Marine_Engine_3D.html">Digital twin ↗</a>
-    <a class="btn amber" href="./X72_1_2_Report.html">Report tecnico ↗</a>
-  </div>
-</header>
-<main>
-  <section class="kpi-strip" aria-label="Indicatori chiave">
-    <div class="metric"><span class="k">Potenza / regime</span><span class="v">23.52 <small>MW</small></span><span class="s">89 rpm · MIP 21 bar</span></div>
-    <div class="metric"><span class="k">Coppia media</span><span class="v"><span id="kpiMean">2.5197</span> <small>MNm</small></span><span class="s">errore −0.155% vs P/ω</span></div>
-    <div class="metric"><span class="k">Picco elastico</span><span class="v"><span id="kpiPeak">5.2701</span> <small>MNm</small></span><span class="s" id="kpiPeakSub">ordine 3 · gas+inerzia</span></div>
-    <div class="metric"><span class="k">Ripple p-p</span><span class="v"><span id="kpiRipple">4.815</span> <small>%</small></span><span class="s">RMS 1.70% · solo motore</span></div>
-    <div class="metric"><span class="k">Modo 1 stimato</span><span class="v"><span id="kpiMode">28.21</span> <small>Hz</small></span><span class="s">free-free · J/k/ζ stimati</span></div>
-    <div class="metric"><span class="k">Incrocio ord.24</span><span class="v"><span id="kpiCross">70.53</span> <small>rpm</small></span><span class="s">modo 1 · non dominante</span></div>
-  </section>
+<div class="shell">
+  <aside class="sidebar" aria-label="Navigazione dashboard">
+    <div class="sb-brand">
+      <div class="sb-kicker">Maxwell · Aletheia</div>
+      <div class="sb-title">X72-1.2</div>
+      <div class="sb-sub">Dinamica torsionale</div>
+    </div>
+    <nav class="sb-nav" id="dashNav" aria-label="Sezioni della dashboard">
+      <button type="button" class="sb-item active" data-view="overview"><span class="sb-num">01</span><span>Panoramica</span></button>
+      <button type="button" class="sb-item" data-view="sweep"><span class="sb-num">02</span><span>Sweep di esercizio</span></button>
+      <button type="button" class="sb-item" data-view="response"><span class="sb-num">03</span><span>Risposta armonica</span></button>
+      <button type="button" class="sb-item" data-view="modes"><span class="sb-num">04</span><span>Modi elastici</span></button>
+      <button type="button" class="sb-item" data-view="sensitivity"><span class="sb-num">05</span><span>Sensibilità</span></button>
+      <button type="button" class="sb-item" data-view="validation"><span class="sb-num">06</span><span>Validazione</span></button>
+      <button type="button" class="sb-item" data-view="provenance"><span class="sb-num">07</span><span>Provenienza</span></button>
+    </nav>
+    <div class="sb-foot">
+      <span class="chip green" id="stateChip">baseline</span>
+      <div class="sb-meta">89 rpm · MIP 21 bar<br>6X72-1.2 FCV2 · R1</div>
+      <div class="sb-links">
+        <a href="./Maxwell_Marine_Engine_3D.html">Digital twin ↗</a>
+        <a href="./X72_1_2_Report.html">Report tecnico ↗</a>
+      </div>
+      <div class="sb-note">J, k, ζ stimati<br>free-free · solo motore</div>
+    </div>
+  </aside>
 
-  <div class="layout">
-    <section class="panel" aria-label="Sweep di esercizio">
-      <div class="panel-head">
-        <div><div class="t">Sweep di esercizio</div><div class="s">Gas rt_602a + inerzia m_osc · 6 cilindri</div></div>
-        <span class="chip" id="stateChip">baseline</span>
+  <main class="content">
+    <header class="content-head">
+      <div class="head-copy">
+        <div class="eyebrow">Maxwell · Aletheia · Monitor dinamica</div>
+        <h1 id="pageTitle">X72-1.2 <span>Panoramica</span></h1>
+        <div class="sub" id="pageSub"><b>6X72-1.2 FCV2 · R1</b> · 89 rpm · MIP 21 bar · gas/masse pubblici WinGD/EnDyn + J, k, ζ dichiarati come stime</div>
       </div>
-      <div class="slider-head">
-        <div class="slider-val"><span id="rpmVal">89</span> rpm</div>
-        <div class="slider-sub">63–89 rpm · campo X72</div>
+      <div class="actions">
+        <span class="status"><i></i>modello attivo</span>
+        <a class="btn" href="./Maxwell_Marine_Engine_3D.html">Digital twin ↗</a>
+        <a class="btn amber" href="./X72_1_2_Report.html">Report tecnico ↗</a>
       </div>
-      <input id="rpmSlider" type="range" min="63" max="89" step="1" value="89" aria-label="Regime X72 rpm">
-      <div class="selectrow">
-        <label>Volano
-          <select id="flywheelSel">
-            <option value="light">Light · 1.42 t</option>
-            <option value="medium" selected>Medium · 12.78 t</option>
-            <option value="heavy">Heavy · 18.59 t</option>
-          </select>
-        </label>
-        <label>Rigidezza k
-          <select id="stiffSel">
-            <option value="0.3">0.3× (stima bassa)</option>
-            <option value="0.5">0.5×</option>
-            <option value="0.75">0.75×</option>
-            <option value="1" selected>1.0× (base)</option>
-          </select>
-        </label>
+    </header>
+
+    <section class="view" id="view-overview" data-view="overview" aria-label="Panoramica">
+      <section class="kpi-strip" aria-label="Indicatori chiave">
+        <div class="metric"><span class="k">Potenza / regime</span><span class="v">23.52 <small>MW</small></span><span class="s">89 rpm · MIP 21 bar</span></div>
+        <div class="metric"><span class="k">Coppia media</span><span class="v"><span id="kpiMean">2.5197</span> <small>MNm</small></span><span class="s">errore −0.155% vs P/ω</span></div>
+        <div class="metric"><span class="k">Picco elastico</span><span class="v"><span id="kpiPeak">5.2701</span> <small>MNm</small></span><span class="s" id="kpiPeakSub">ordine 3 · gas+inerzia</span></div>
+        <div class="metric"><span class="k">Ripple p-p</span><span class="v"><span id="kpiRipple">4.815</span> <small>%</small></span><span class="s">RMS 1.70% · solo motore</span></div>
+        <div class="metric"><span class="k">Modo 1 stimato</span><span class="v"><span id="kpiMode">28.21</span> <small>Hz</small></span><span class="s">free-free · J/k/ζ stimati</span></div>
+        <div class="metric"><span class="k">Incrocio ord.24</span><span class="v"><span id="kpiCross">70.53</span> <small>rpm</small></span><span class="s">modo 1 · non dominante</span></div>
+      </section>
+      <div class="overview-grid">
+        <section class="panel" aria-label="Stato del modello">
+          <div class="panel-head">
+            <div><div class="t">Stato del modello</div><div class="s">Baseline verificata a 89 rpm</div></div>
+            <span class="chip green">validazione superata</span>
+          </div>
+          <ul class="summary-list">
+            <li><b>Coppia media gas</b> 2,5196875 MNm vs P/ω 2,5235894 MNm: scarto <b>−0,1546%</b>.</li>
+            <li><b>Risposta elastica</b> picco 5,2701419 MNm all’ordine 3 (gas+inerzia).</li>
+            <li><b>Ripple</b> 4,8153% p-p (0,4488 rad/s a 89 rpm), RMS 1,7015%.</li>
+            <li><b>Modo 1</b> 28,2138 Hz; incrocio ordine 24 a 70,5346 rpm, non dominante.</li>
+          </ul>
+        </section>
+        <section class="panel" aria-label="Perimetro">
+          <div class="panel-head">
+            <div><div class="t">Perimetro</div><div class="s">Cosa è reale, cosa è stimato</div></div>
+          </div>
+          <ul class="summary-list">
+            <li><b>Reali</b> gas <code>rt_602a.tan</code> (MIP 21 bar), masse e fasi EnDyn, geometria MIM/Alignment.</li>
+            <li><b>Stime</b> J_crank = m_rot·r², J_flywheel disco uniforme, k = G·Jp/L, damping ζ = 3%.</li>
+            <li><b>Confine</b> catena free-free del solo motore: niente elica, shaft generator, PTO, damper o governatore.</li>
+            <li><b>Non è</b> un TVC WinGD né un certificato di resistenza torsionale.</li>
+          </ul>
+        </section>
       </div>
-      <div class="readouts">
-        <div class="readout"><span class="k">Coppia media</span><span class="v" id="meanVal">2.52</span><span class="u">MNm</span></div>
-        <div class="readout am"><span class="k">Ripple p-p</span><span class="v" id="rippleVal">4.82</span><span class="u">%</span></div>
-        <div class="readout"><span class="k">Picco elastico</span><span class="v" id="peakVal">5.27</span><span class="u">MNm</span><span class="v"><small id="peakOrd">ord. 3</small></span></div>
-        <div class="readout"><span class="k">Modo 1</span><span class="v" id="modeVal">28.2</span><span class="u">Hz</span><span class="v"><small id="modeCrit">ord.24 @70.5</small></span></div>
-      </div>
-      <canvas id="torqueChart" width="700" height="352" aria-label="Coppia gas più inerzia su 360 gradi"></canvas>
-      <div class="chart-foot"><span>coppia gas+inerzia · 360°</span><span id="torqueFoot">89 rpm · medium · k 1.00×</span></div>
-      <div class="micro"><b>Dati reali:</b> gas rt_602a, masse EnDyn. <b>Stime:</b> J, k, ζ. Solo motore, free-free; niente elica/governatore; non è un TVC WinGD.</div>
     </section>
 
-    <section class="panel" aria-label="Risposta armonica">
-      <div class="panel-head">
-        <div><div class="t">Risposta armonica</div><div class="s">Ordini 1–24 · picco elastico o coppia netta</div></div>
-        <div class="seg" id="respMode" role="tablist" aria-label="Tipo di risposta">
-          <button type="button" class="active" data-mode="elastic">Elastica</button>
-          <button type="button" data-mode="net">Coppia netta</button>
+    <section class="view" id="view-sweep" data-view="sweep" aria-label="Sweep di esercizio" hidden>
+      <section class="panel" aria-label="Sweep di esercizio">
+        <div class="panel-head">
+          <div><div class="t">Sweep di esercizio</div><div class="s">Gas rt_602a + inerzia m_osc · 6 cilindri</div></div>
+          <span class="chip">63–89 rpm</span>
+        </div>
+        <div class="slider-head">
+          <div class="slider-val"><span id="rpmVal">89</span> rpm</div>
+          <div class="slider-sub">63–89 rpm · campo X72</div>
+        </div>
+        <input id="rpmSlider" type="range" min="63" max="89" step="1" value="89" aria-label="Regime X72 rpm">
+        <div class="selectrow">
+          <label>Volano
+            <select id="flywheelSel">
+              <option value="light">Light · 1.42 t</option>
+              <option value="medium" selected>Medium · 12.78 t</option>
+              <option value="heavy">Heavy · 18.59 t</option>
+            </select>
+          </label>
+          <label>Rigidezza k
+            <select id="stiffSel">
+              <option value="0.3">0.3× (stima bassa)</option>
+              <option value="0.5">0.5×</option>
+              <option value="0.75">0.75×</option>
+              <option value="1" selected>1.0× (base)</option>
+            </select>
+          </label>
+        </div>
+        <div class="readouts">
+          <div class="readout"><span class="k">Coppia media</span><span class="v" id="meanVal">2.52</span><span class="u">MNm</span></div>
+          <div class="readout am"><span class="k">Ripple p-p</span><span class="v" id="rippleVal">4.82</span><span class="u">%</span></div>
+          <div class="readout"><span class="k">Picco elastico</span><span class="v" id="peakVal">5.27</span><span class="u">MNm</span><span class="v"><small id="peakOrd">ord. 3</small></span></div>
+          <div class="readout"><span class="k">Modo 1</span><span class="v" id="modeVal">28.2</span><span class="u">Hz</span><span class="v"><small id="modeCrit">ord.24 @70.5</small></span></div>
+        </div>
+        <canvas id="torqueChart" width="760" height="440" aria-label="Coppia gas più inerzia su 360 gradi"></canvas>
+        <div class="chart-foot"><span>coppia gas+inerzia · 360°</span><span id="torqueFoot">89 rpm · medium · k 1.00×</span></div>
+        <div class="micro"><b>Dati reali:</b> gas rt_602a, masse EnDyn. <b>Stime:</b> J, k, ζ. Solo motore, free-free; niente elica/governatore; non è un TVC WinGD.</div>
+      </section>
+    </section>
+
+    <section class="view" id="view-response" data-view="response" aria-label="Risposta armonica" hidden>
+      <section class="panel" aria-label="Risposta armonica">
+        <div class="panel-head">
+          <div><div class="t">Risposta armonica</div><div class="s">Ordini 1–24 · picco elastico o coppia netta</div></div>
+          <div class="seg" id="respMode" role="tablist" aria-label="Tipo di risposta">
+            <button type="button" class="active" data-mode="elastic">Elastica</button>
+            <button type="button" data-mode="net">Coppia netta</button>
+          </div>
+        </div>
+        <canvas id="responseChart" width="880" height="560" aria-label="Risposta armonica per ordine"></canvas>
+        <div class="chart-foot"><span id="responseFoot">max 5.27 MNm · ord. 3 · gas+inerzia</span><span id="responseLegend">■ gas+inerzia　■ solo gas</span></div>
+        <div class="micro"><span class="lg"><i style="background:#7dd3fc"></i>gas+inerzia</span><span class="lg"><i style="background:#e7a568"></i>solo gas</span> scala log; ordini non multipli di 6 si annullano nella coppia netta ma restano locali. <span id="respNote"></span></div>
+      </section>
+    </section>
+
+    <section class="view" id="view-modes" data-view="modes" aria-label="Modi elastici" hidden>
+      <section class="panel" aria-label="Modi elastici">
+        <div class="panel-head">
+          <div><div class="t">Modi elastici</div><div class="s">7 nodi · Φ normalizzati in massa</div></div>
+          <div class="mode-tabs" id="modeTabs"></div>
+        </div>
+        <canvas id="modeChart" width="880" height="480" aria-label="Forma dei modi elastici"></canvas>
+        <div class="chart-foot"><span id="modeFoot">modo 1 · 28.21 Hz</span><span>cyl6 → volano · baseline</span></div>
+        <div class="micro">Φᵀ M Φ = I; sei modi elastici del modello free-free; damping modale ζ = 3%.</div>
+      </section>
+    </section>
+
+    <section class="view" id="view-sensitivity" data-view="sensitivity" aria-label="Sensibilità" hidden>
+      <section class="panel" aria-label="Sensibilità modo 1">
+        <div class="panel-head">
+          <div><div class="t">Sensibilità modo 1</div><div class="s">Volano × fattore rigidezza · Hz</div></div>
+          <span class="chip amber">14.3–34.2 Hz</span>
+        </div>
+        <div id="heatmap" class="heatmap" aria-label="Matrice di sensibilità"></div>
+        <div class="heat-foot" id="heatFoot">Click una cella per applicare la catena · baseline 28.21 Hz</div>
+      </section>
+    </section>
+
+    <section class="view" id="view-validation" data-view="validation" aria-label="Validazione" hidden>
+      <section class="panel" aria-label="Validazione">
+        <div class="panel-head">
+          <div><div class="t">Validazione numerica</div><div class="s">Controlli eseguiti dal modello Python</div></div>
+          <span class="chip green">superata</span>
+        </div>
+        <div class="val-table" id="validationGrid"></div>
+        <div class="micro" id="tuningNote"></div>
+      </section>
+    </section>
+
+    <section class="view" id="view-provenance" data-view="provenance" aria-label="Provenienza" hidden>
+      <section class="panel" aria-label="Provenienza">
+        <div class="panel-head">
+          <div><div class="t">Provenienza dati</div><div class="s">Dati reali vs stime dichiarate</div></div>
+        </div>
+        <div class="prov-two">
+          <div class="real"><h3>Dati reali</h3><ul id="realList"></ul></div>
+          <div><h3>Stime dichiarate</h3><ul id="assumeList"></ul></div>
+        </div>
+      </section>
+      <div class="footer">
+        <div class="foot-box">
+          <b>Limiti dichiarati.</b> Il modello è una catena libera–libera del solo motore: niente elica, shaft generator, PTO, damper o governatore. J, k e ζ sono stime; la risposta dipende dalla catena e il TVC WinGD o un EnDyn licensee resta necessario per i valori ufficiali. La scheda dinamica del digital twin è un modulo di riferimento separato, non la dinamica del 3 cilindri visualizzato.
+        </div>
+        <div class="foot-box src" id="srcBox">
+          <b>Fonti.</b><div id="srcList"></div>
+          <div class="src-line" style="color:#7b93a4;margin-top:5px">Build X72_1_2_Dashboard.html · Maxwell · Aletheia · 25-12-2026</div>
         </div>
       </div>
-      <canvas id="responseChart" width="760" height="492" aria-label="Risposta armonica per ordine"></canvas>
-      <div class="chart-foot"><span id="responseFoot">max 5.27 MNm · ord. 3 · gas+inerzia</span><span id="responseLegend">■ gas+inerzia　■ solo gas</span></div>
-      <div class="micro"><span class="lg"><i style="background:#7dd3fc"></i>gas+inerzia</span><span class="lg"><i style="background:#e7a568"></i>solo gas</span> scala log; ordini non multipli di 6 si annullano nella coppia netta ma restano locali. <span id="respNote"></span></div>
     </section>
-  </div>
-
-  <div class="layout two">
-    <section class="panel" aria-label="Modi elastici">
-      <div class="panel-head">
-        <div><div class="t">Modi elastici</div><div class="s">7 nodi · Φ normalizzati in massa</div></div>
-        <div class="mode-tabs" id="modeTabs"></div>
-      </div>
-      <canvas id="modeChart" width="640" height="376" aria-label="Forma dei modi elastici"></canvas>
-      <div class="chart-foot"><span id="modeFoot">modo 1 · 28.21 Hz</span><span>cyl6 → volano · baseline</span></div>
-    </section>
-    <section class="panel" aria-label="Sensibilità modo 1">
-      <div class="panel-head">
-        <div><div class="t">Sensibilità modo 1</div><div class="s">Volano × fattore rigidezza · Hz</div></div>
-        <span class="chip amber">14.3–34.2 Hz</span>
-      </div>
-      <div id="heatmap" class="heatmap" aria-label="Matrice di sensibilità"></div>
-      <div class="heat-foot" id="heatFoot">Click una cella per applicare la catena · baseline 28.21 Hz</div>
-    </section>
-  </div>
-
-  <div class="layout three">
-    <section class="panel" aria-label="Validazione">
-      <div class="panel-head">
-        <div><div class="t">Validazione numerica</div><div class="s">Controlli eseguiti dal modello Python</div></div>
-        <span class="chip green">superata</span>
-      </div>
-      <div class="val-table" id="validationGrid"></div>
-      <div class="micro" id="tuningNote"></div>
-    </section>
-    <section class="panel" aria-label="Provenienza">
-      <div class="panel-head">
-        <div><div class="t">Provenienza dati</div><div class="s">Dati reali vs stime dichiarate</div></div>
-      </div>
-      <div class="prov-two">
-        <div class="real"><h3>Dati reali</h3><ul id="realList"></ul></div>
-        <div><h3>Stime dichiarate</h3><ul id="assumeList"></ul></div>
-      </div>
-    </section>
-  </div>
-
-  <div class="footer">
-    <div class="foot-box">
-      <b>Limiti dichiarati.</b> Il modello è una catena libera–libera del solo motore: niente elica, shaft generator, PTO, damper o governatore. J, k e ζ sono stime; la risposta dipende dalla catena e il TVC WinGD o un EnDyn licensee resta necessario per i valori ufficiali. La scheda dinamica del digital twin è un modulo di riferimento separato, non la dinamica del 3 cilindri visualizzato.
-    </div>
-    <div class="foot-box src" id="srcBox">
-      <b>Fonti.</b><div id="srcList"></div>
-      <div class="src-line" style="color:#7b93a4;margin-top:5px">Build X72_1_2_Dashboard.html · Maxwell · Aletheia · 25-12-2026</div>
-    </div>
-  </div>
-</main>
+  </main>
+</div>
 <script>
 window.X72_UI = {"engine":"6X72-1.2 FCV2","rpm_rated":89.0,"rpm_min":63.0,"rpm_max":89.0,"mip_bar":21.0,"n_cyl":6,"phases_node_deg":[300.0,60.0,180.0,120.0,240.0,0.0],"node_labels":["cyl6","cyl5","cyl4","cyl3","cyl2","cyl1","flywheel"],"gas_nm":{"0":[419947.9201869819,0.0],"1":[520943.68878731417,932658.6993651502],"2":[41828.199887387054,1111076.89391412],"3":[-122071.71496869657,879110.3189826974],"4":[-150495.2716824284,646557.9591529175],"5":[-165579.82708966572,439604.3993813556],"6":[-135990.6433245648,290421.540560334],"7":[-113014.88616555675,200423.24670394618],"8":[-90386.44002382115,121587.0416375774],"9":[-61287.914783366126,74011.45991295592],"10":[-47948.684256694076,47628.16653129431],"11":[-33767.34973527035,24116.73879646513],"12":[-21615.708948837735,14084.297979565396],"13":[-17228.18854977709,6440.722785675545],"14":[-11492.013032337361,-132.10213525217776],"15":[-7615.899828815134,-1548.6879267138174],"16":[-5448.9040563944,-3519.9568342845537],"17":[-3710.0508255104937,-4578.490520743258],"18":[-2179.4076205569454,-4718.639982157073],"19":[-1560.5700215506445,-4570.769196612011],"20":[-1149.9645215288424,-4816.427856819822],"21":[12.333743483096006,-4524.035447213782],"22":[-71.91929943474572,-3916.7140397237395],"23":[477.9087040922212,-3870.9481088532325],"24":[753.3499419779531,-3079.5535601360198]},"inertia_89_nm":{"0":[0.0,0.0],"1":[-0.0008841879022014609,-271299.4306699592],"2":[-0.0011721740946224733,1018379.1069939025],"3":[0.0010747762929626018,843097.0708603024],"4":[-6.78821753287151e-05,144732.7984692137],"5":[0.00031003299775350657,-51284.25260594797],"6":[0.0018912049277936814,-15587.021665019449],"7":[5.464467279097491e-05,3886.8589110931603],"8":[-0.00038241186786125425,1492.12900473215],"9":[-0.0009925567577631217,-299.7836243412885],"10":[-0.0012167876051481243,-133.9113101205427],"11":[0.00018913314050150363,23.054659153496083],"12":[0.001367219943174014,11.537266996376061],"13":[0.001114536515522957,-1.7629837137506001],"14":[-0.00014703624551007236,-0.968366845194538],"15":[-0.0006116570008012908,0.13100616414453725],"16":[-0.0005031696900180578,0.07837274746473769],"17":[0.0001453436526434563,-0.008514834648241603],"18":[0.00038713337784431026,-0.00527881460724425],"19":[-0.0005454106582071709,0.001063107858979797],"20":[-0.0011805151898591315,0.0015609222312856414],"21":[-0.0010888763235549505,0.001294841422501341],"22":[-4.618445646836772e-05,-0.00044237359671958545],"23":[0.0010770879806429796,-0.0015372323773817954],"24":[0.0009945530721610831,0.00010177715871364894]},"chains":[{"flywheel":"light","stiffness_factor":0.3,"wn2":[13869.576668715481,51939.31643328362,104564.23454843297,158570.97702207533,200263.90294802183,265371.6380417893],"wn_hz":[18.743545053513788,36.271728035048945,51.46496869498284,63.3770445098196,71.22319791951186,81.98745097803096],"Phi":[[0.0038858198630119254,-0.0035034017182442737,-0.0028958246424515125,-0.0021002527467791667,0.0011400996658189578,1.9817295782275005e-05],[0.002891003211749008,-0.00014460790443804667,0.0026934132981061157,0.004047160941271381,-0.003074367460721522,-7.725517258129922e-05],[0.0011560549446902777,0.003352824916229605,0.0030840879090027295,-0.0016514151479890098,0.004075803949676271,0.00020409686150556742],[-0.0008748573014761468,0.003635825452765407,-0.0024778427933906913,-0.0025163196227400934,-0.00384055108066095,-0.0005142932664700812],[-0.0026817955494467757,0.00043307441955324635,-0.0032572833033419966,0.003984012165651357,0.002439989794254475,0.0012865158639954253],[-0.0038021618610115473,-0.0031848752686513405,0.0022501663371999204,-0.0011768101418362183,-0.0002990814623651643,-0.0032145070960017947],[-0.00405616926754654,-0.004160576478784198,0.004262628742579504,-0.004143163373390583,-0.0031222940562262652,0.016220241804041715]],"ks":[1093652401.7228441,1093652401.7228441,1093652401.7228441,1093652401.7228441,1093652401.7228441,632780520.8356088],"j_total":123980.37758599999,"k_cyl":1093652401.7228441,"k_fw":632780520.8356088},{"flywheel":"light","stiffness_factor":0.5,"wn2":[23115.961114525864,86565.52738880608,174273.7242473884,264284.9617034589,333773.1715800364,442286.06340298214],"wn_hz":[24.1978126137158,46.82659953930309,66.44098888958489,81.81941263945917,91.94875313530139,105.84534407863697],"Phi":[[0.003885819863011922,-0.003503401718244273,-0.002895824642451513,-0.0021002527467791654,0.0011400996658189576,1.9817295782274948e-05],[0.0028910032117490034,-0.00014460790443804295,0.002693413298106119,0.004047160941271379,-0.0030743674607215214,-7.725517258129908e-05],[0.0011560549446902708,0.003352824916229608,0.0030840879090027282,-0.001651415147989011,0.004075803949676272,0.0002040968615055671],[-0.0008748573014761514,0.003635825452765407,-0.002477842793390695,-0.0025163196227400916,-0.003840551080660946,-0.0005142932664700809],[-0.0026817955494467783,0.00043307441955324656,-0.0032572833033419966,0.0039840121656513575,0.002439989794254475,0.0012865158639954247],[-0.0038021618610115473,-0.0031848752686513384,0.0022501663371999213,-0.001176810141836219,-0.0002990814623651646,-0.003214507096001795],[-0.0040561692675465414,-0.004160576478784195,0.004262628742579504,-0.004143163373390586,-0.003122294056226263,0.01622024180404172]],"ks":[1822754002.871407,1822754002.871407,1822754002.871407,1822754002.871407,1822754002.871407,1054634201.3926815],"j_total":123980.37758599999,"k_cyl":1822754002.871407,"k_fw":1054634201.3926815},{"flywheel":"light","stiffness_factor":0.75,"wn2":[34673.941671788736,129848.29108320906,261410.58637108238,396427.4425551884,500659.7573700545,663429.0951044734],"wn_hz":[29.636146897543107,57.350637630469194,81.37326039270462,100.20790601044978,112.61376383331165,129.63354232098877],"Phi":[[0.0038858198630119197,-0.003503401718244272,-0.0028958246424515134,-0.0021002527467791662,0.0011400996658189602,1.981729578227493e-05],[0.002891003211749004,-0.00014460790443804393,0.0026934132981061157,0.004047160941271378,-0.003074367460721525,-7.725517258129899e-05],[0.0011560549446902743,0.0033528249162296073,0.0030840879090027295,-0.0016514151479890067,0.0040758039496762745,0.00020409686150556688],[-0.0008748573014761483,0.0036358254527654086,-0.0024778427933906952,-0.002516319622740097,-0.003840551080660949,-0.0005142932664700805],[-0.002681795549446778,0.00043307441955325,-0.003257283303341997,0.003984012165651361,0.002439989794254472,0.001286515863995424],[-0.003802161861011552,-0.0031848752686513327,0.002250166337199919,-0.0011768101418362193,-0.0002990814623651644,-0.003214507096001796],[-0.004056169267546546,-0.0041605764787841885,0.004262628742579503,-0.004143163373390585,-0.0031222940562262613,0.016220241804041725]],"ks":[2734131004.3071103,2734131004.3071103,2734131004.3071103,2734131004.3071103,2734131004.3071103,1581951302.0890224],"j_total":123980.37758599999,"k_cyl":2734131004.3071103,"k_fw":1581951302.0890224},{"flywheel":"light","stiffness_factor":1.0,"wn2":[46231.92222905173,173131.05477761215,348547.4484947768,528569.9234069178,667546.3431600728,884572.1268059643],"wn_hz":[34.22087477807964,66.22281214829616,93.96174758513108,115.7101230201238,130.03517372723888,149.68792111005519],"Phi":[[0.003885819863011922,-0.003503401718244273,-0.002895824642451513,-0.0021002527467791654,0.0011400996658189576,1.9817295782274948e-05],[0.0028910032117490034,-0.00014460790443804295,0.002693413298106119,0.004047160941271379,-0.0030743674607215214,-7.725517258129908e-05],[0.0011560549446902708,0.003352824916229608,0.0030840879090027282,-0.001651415147989011,0.004075803949676272,0.0002040968615055671],[-0.0008748573014761514,0.003635825452765407,-0.002477842793390695,-0.0025163196227400916,-0.003840551080660946,-0.0005142932664700809],[-0.0026817955494467783,0.00043307441955324656,-0.0032572833033419966,0.0039840121656513575,0.002439989794254475,0.0012865158639954247],[-0.0038021618610115473,-0.0031848752686513384,0.0022501663371999213,-0.001176810141836219,-0.0002990814623651646,-0.003214507096001795],[-0.0040561692675465414,-0.004160576478784195,0.004262628742579504,-0.004143163373390586,-0.003122294056226263,0.01622024180404172]],"ks":[3645508005.742814,3645508005.742814,3645508005.742814,3645508005.742814,3645508005.742814,2109268402.785363],"j_total":123980.37758599999,"k_cyl":3645508005.742814,"k_fw":2109268402.785363},{"flywheel":"medium","stiffness_factor":0.3,"wn2":[9427.691217201364,32571.00020409714,68481.661288107,117177.33546602108,166754.87461603756,203296.70581303962],"wn_hz":[15.453355890722525,28.723388958712494,41.64925863537268,54.4806073880251,64.99192502578023,71.76047460748379],"Phi":[[-0.0034660475407115358,-0.0031452093923011455,0.0030537288229632808,-0.0026303244969125778,-0.0018968181971809467,-0.000989142686101766],[-0.002862881278699434,-0.0012542690146366655,-0.0008064011856942439,0.0030588613931578942,0.003941683649904656,0.002722673505582414],[-0.0017615125600923306,0.001390754041922104,-0.00364718285126781,0.002131969647916898,-0.0023525150985640162,-0.00378250300225844],[-0.00035360305291308404,0.0031996378640922526,-0.0018776664886168606,-0.0034062054782241775,-0.001405554009639727,0.0039063858013561135],[0.0011158409338589783,0.003084858210652106,0.0022653536064078062,-0.0015770249156888641,0.0038677730397421186,-0.0030636682069938837],[0.0023911047782150937,0.0011154220869080756,0.0035448059312498626,0.003663137033043404,-0.002764099929625144,0.0014628731863613547],[0.0038760161966036005,-0.0034474372991692933,-0.0019883226617095785,-0.0009738232636736233,0.00047853008416004115,-0.0002014660630319775]],"ks":[1093652401.7228441,1093652401.7228441,1093652401.7228441,1093652401.7228441,1093652401.7228441,632780520.8356088],"j_total":146836.90206599998,"k_cyl":1093652401.7228441,"k_fw":632780520.8356088},{"flywheel":"medium","stiffness_factor":0.5,"wn2":[15712.818695335645,54285.000340161925,114136.10214684498,195295.5591100352,277924.7910267292,338827.8430217328],"wn_hz":[19.95019666926157,37.08173569457717,53.76896169222795,70.33416170169534,83.90421442093594,92.64237435690833],"Phi":[[-0.0034660475407115384,-0.0031452093923011485,0.003053728822963283,-0.0026303244969125795,-0.00189681819718094,-0.0009891426861017676],[-0.0028628812786994397,-0.001254269014636667,-0.0008064011856942438,0.0030588613931578964,0.003941683649904645,0.0027226735055824154],[-0.001761512560092338,0.001390754041922102,-0.003647182851267808,0.0021319696479168955,-0.0023525150985640115,-0.0037825030022584426],[-0.0003536030529130926,0.0031996378640922526,-0.00187766648861686,-0.0034062054782241793,-0.0014055540096397292,0.003906385801356109],[0.0011158409338589712,0.003084858210652108,0.0022653536064078036,-0.0015770249156888607,0.0038677730397421216,-0.003063668206993875],[0.0023911047782150877,0.0011154220869080782,0.003544805931249862,0.003663137033043401,-0.0027640999296251476,0.0014628731863613501],[0.0038760161966035966,-0.0034474372991692916,-0.001988322661709577,-0.0009738232636736238,0.0004785300841600419,-0.0002014660630319768]],"ks":[1822754002.871407,1822754002.871407,1822754002.871407,1822754002.871407,1822754002.871407,1054634201.3926815],"j_total":146836.90206599998,"k_cyl":1822754002.871407,"k_fw":1054634201.3926815},{"flywheel":"medium","stiffness_factor":0.75,"wn2":[23569.228043003484,81427.50051024291,171204.15322026753,292943.33866505255,416887.1865400939,508241.7645325991],"wn_hz":[24.433901053931674,45.41566561423183,65.853260072607,86.14140382777805,102.76125630018151,113.46327286716314],"Phi":[[-0.003466047540711537,-0.0031452093923011507,0.0030537288229632847,-0.0026303244969125786,-0.0018968181971809434,-0.000989142686101767],[-0.0028628812786994392,-0.0012542690146366687,-0.000806401185694245,0.0030588613931578964,0.003941683649904651,0.0027226735055824137],[-0.0017615125600923388,0.0013907540419221002,-0.0036471828512678103,0.002131969647916898,-0.002352515098564016,-0.0037825030022584417],[-0.0003536030529130951,0.0031996378640922517,-0.001877666488616861,-0.0034062054782241797,-0.00140555400963973,0.003906385801356108],[0.0011158409338589686,0.0030848582106521062,0.0022653536064078045,-0.001577024915688863,0.0038677730397421216,-0.0030636682069938815],[0.0023911047782150877,0.0011154220869080771,0.0035448059312498635,0.0036631370330434047,-0.002764099929625147,0.0014628731863613534],[0.003876016196603598,-0.0034474372991692903,-0.0019883226617095798,-0.0009738232636736248,0.00047853008416004185,-0.00020146606303197731]],"ks":[2734131004.3071103,2734131004.3071103,2734131004.3071103,2734131004.3071103,2734131004.3071103,1581951302.0890224],"j_total":146836.90206599998,"k_cyl":2734131004.3071103,"k_fw":1581951302.0890224},{"flywheel":"medium","stiffness_factor":1.0,"wn2":[31425.63739067129,108570.00068032385,228272.20429368995,390591.1182200704,555849.5820534584,677655.6860434656],"wn_hz":[28.213838701680253,52.441493535605545,76.04079485986816,99.46752537667987,118.65847797434783,131.0161022659852],"Phi":[[-0.0034660475407115384,-0.0031452093923011485,0.003053728822963283,-0.0026303244969125795,-0.00189681819718094,-0.0009891426861017676],[-0.0028628812786994397,-0.001254269014636667,-0.0008064011856942438,0.0030588613931578964,0.003941683649904645,0.0027226735055824154],[-0.001761512560092338,0.001390754041922102,-0.003647182851267808,0.0021319696479168955,-0.0023525150985640115,-0.0037825030022584426],[-0.0003536030529130926,0.0031996378640922526,-0.00187766648861686,-0.0034062054782241793,-0.0014055540096397292,0.003906385801356109],[0.0011158409338589712,0.003084858210652108,0.0022653536064078036,-0.0015770249156888607,0.0038677730397421216,-0.003063668206993875],[0.0023911047782150877,0.0011154220869080782,0.003544805931249862,0.003663137033043401,-0.0027640999296251476,0.0014628731863613501],[0.0038760161966035966,-0.0034474372991692916,-0.001988322661709577,-0.0009738232636736238,0.0004785300841600419,-0.0002014660630319768]],"ks":[3645508005.742814,3645508005.742814,3645508005.742814,3645508005.742814,3645508005.742814,2109268402.785363],"j_total":146836.90206599998,"k_cyl":3645508005.742814,"k_fw":2109268402.785363},{"flywheel":"heavy","stiffness_factor":0.3,"wn2":[8051.7620352043205,29425.550509581684,66487.57833051702,116355.75719390612,166467.97031474873,203234.12520830074],"wn_hz":[14.281229462246417,27.301243593278915,41.038397062874644,54.289278505260654,64.93599115827041,71.74942878277866],"Phi":[[-0.0033460909703204927,0.00323453671347313,-0.0031411383884018076,0.002660489300552393,-0.0019075041312018176,-0.0009928398108831867],[-0.002848782505614492,0.0014776900510623126,0.000713864979229229,-0.003053594032784586,0.003953787736191579,0.002731703184232774],[-0.0019280774068316942,-0.001081767638600974,0.003692768169573037,-0.0022093007675429302,-0.002333939381206722,-0.0037914754047802235],[-0.000720814284513166,-0.0030536605442678957,0.0021396730938908256,0.0033800327019666097,-0.0014500438057424082,0.003908701078428103],[0.0005935789332955821,-0.0033669501287896053,-0.002039363905596728,0.001709878781532027,0.003889480372008236,-0.003054238342943711],[0.001819752245962069,-0.001851472374969327,-0.0037155647508642182,-0.0036326784992731795,-0.002722413693552972,0.0014405034254690642],[0.003471541366033055,0.002505832340573997,0.0012685445243990367,0.000618234129512857,0.0003080625247104555,-0.00013083757448323905]],"ks":[1093652401.7228441,1093652401.7228441,1093652401.7228441,1093652401.7228441,1093652401.7228441,632780520.8356088],"j_total":158516.66655599998,"k_cyl":1093652401.7228441,"k_fw":632780520.8356088},{"flywheel":"heavy","stiffness_factor":0.5,"wn2":[13419.60339200717,49042.584182636114,110812.63055086171,193926.2619898434,277446.617191248,338723.5420138346],"wn_hz":[18.436987956882337,35.24575392250705,52.980342793186956,70.08715717616357,83.83200410848447,92.62811425853228],"Phi":[[-0.00334609097032049,0.0032345367134731305,-0.003141138388401803,0.002660489300552393,-0.0019075041312018144,-0.000992839810883188],[-0.0028487825056144893,0.0014776900510623115,0.00071386497922923,-0.0030535940327845834,0.0039537877361915785,0.0027317031842327734],[-0.0019280774068316916,-0.0010817676386009776,0.003692768169573033,-0.0022093007675429333,-0.0023339393812067187,-0.003791475404780224],[-0.0007208142845131617,-0.0030536605442678983,0.0021396730938908204,0.003380032701966609,-0.001450043805742411,0.003908701078428103],[0.0005935789332955877,-0.003366950128789603,-0.0020393639055967298,0.0017098787815320292,0.0038894803720082335,-0.003054238342943708],[0.0018197522459620745,-0.001851472374969325,-0.003715564750864223,-0.0036326784992731765,-0.002722413693552967,0.0014405034254690618],[0.003471541366033058,0.002505832340573997,0.001268544524399038,0.0006182341295128567,0.00030806252471045483,-0.00013083757448323872]],"ks":[1822754002.871407,1822754002.871407,1822754002.871407,1822754002.871407,1822754002.871407,1054634201.3926815],"j_total":158516.66655599998,"k_cyl":1822754002.871407,"k_fw":1054634201.3926815},{"flywheel":"heavy","stiffness_factor":0.75,"wn2":[20129.40508801082,73563.87627395424,166218.9458262925,290889.3929847652,416169.9257868719,508085.31302075175],"wn_hz":[22.580606444100173,43.16705635492051,64.88740312052406,85.83888630192257,102.67281709034496,113.44580788481152],"Phi":[[-0.0033460909703204953,0.0032345367134731344,-0.003141138388401806,0.002660489300552392,-0.0019075041312018163,-0.0009928398108831856],[-0.002848782505614495,0.0014776900510623144,0.0007138649792292304,-0.003053594032784583,0.003953787736191581,0.0027317031842327717],[-0.001928077406831699,-0.0010817676386009748,0.003692768169573037,-0.0022093007675429302,-0.002333939381206723,-0.0037914754047802227],[-0.0007208142845131712,-0.0030536605442678974,0.0021396730938908234,0.0033800327019666092,-0.0014500438057424066,0.003908701078428104],[0.0005935789332955774,-0.0033669501287896053,-0.002039363905596729,0.0017098787815320272,0.003889480372008233,-0.0030542383429437137],[0.0018197522459620658,-0.001851472374969327,-0.0037155647508642213,-0.0036326784992731765,-0.002722413693552968,0.0014405034254690655],[0.0034715413660330523,0.002505832340573998,0.0012685445243990387,0.0006182341295128573,0.0003080625247104552,-0.0001308375744832392]],"ks":[2734131004.3071103,2734131004.3071103,2734131004.3071103,2734131004.3071103,2734131004.3071103,1581951302.0890224],"j_total":158516.66655599998,"k_cyl":2734131004.3071103,"k_fw":1581951302.0890224},{"flywheel":"heavy","stiffness_factor":1.0,"wn2":[26839.20678401434,98085.16836527223,221625.26110172342,387852.5239796868,554893.234382496,677447.0840276692],"wn_hz":[26.07383841793242,49.84502321327418,74.92551931730067,99.11820822670532,118.55635717113577,130.99593544146103],"Phi":[[-0.00334609097032049,0.0032345367134731305,-0.003141138388401803,0.002660489300552393,-0.0019075041312018144,-0.000992839810883188],[-0.0028487825056144893,0.0014776900510623115,0.00071386497922923,-0.0030535940327845834,0.0039537877361915785,0.0027317031842327734],[-0.0019280774068316916,-0.0010817676386009776,0.003692768169573033,-0.0022093007675429333,-0.0023339393812067187,-0.003791475404780224],[-0.0007208142845131617,-0.0030536605442678983,0.0021396730938908204,0.003380032701966609,-0.001450043805742411,0.003908701078428103],[0.0005935789332955877,-0.003366950128789603,-0.0020393639055967298,0.0017098787815320292,0.0038894803720082335,-0.003054238342943708],[0.0018197522459620745,-0.001851472374969325,-0.003715564750864223,-0.0036326784992731765,-0.002722413693552967,0.0014405034254690618],[0.003471541366033058,0.002505832340573997,0.001268544524399038,0.0006182341295128567,0.00030806252471045483,-0.00013083757448323872]],"ks":[3645508005.742814,3645508005.742814,3645508005.742814,3645508005.742814,3645508005.742814,2109268402.785363],"j_total":158516.66655599998,"k_cyl":3645508005.742814,"k_fw":2109268402.785363}],"baseline_mode_hz":[28.213838701680253,52.441493535605545,76.04079485986816,99.46752537667987,118.65847797434783,131.0161022659852],"mean_torque_MNm":2.519687521121891,"validation_error_pct":-0.15461582948431998,"damping_zeta":0.03};
 </script>
@@ -315,7 +423,37 @@ window.X72_RESULTS = {"engine":"6X72-1.2 FCV2","rating":{"rpm":89.0,"power_MW":2
   const phases = UI.phases_node_deg.map(deg2rad);
   const NODE_LABELS = UI.node_labels.slice();
   const FW_LABELS = { light: 'light', medium: 'medium', heavy: 'heavy' };
-  const st = { rpm: 89, fw: 'medium', stiff: 1, chart: 'elastic', mode: 0 };
+  const VIEW_META = {
+    overview: {
+      title: 'Panoramica',
+      sub: '6X72-1.2 FCV2 · R1 · 89 rpm · MIP 21 bar · gas/masse pubblici WinGD/EnDyn + J, k, ζ dichiarati come stime'
+    },
+    sweep: {
+      title: 'Sweep di esercizio',
+      sub: 'Regime 63–89 rpm · volano × rigidezza k · gas rt_602a + inerzia m_osc · 6 cilindri'
+    },
+    response: {
+      title: 'Risposta armonica',
+      sub: 'Ordini 1–24 · picco elastico o coppia netta · gas+inerzia vs solo gas'
+    },
+    modes: {
+      title: 'Modi elastici',
+      sub: '7 nodi · Φ normalizzati in massa · sei modi del modello free-free'
+    },
+    sensitivity: {
+      title: 'Sensibilità',
+      sub: 'Volano light/medium/heavy × fattore rigidezza 0.3–1.0 · intervallo del modo 1'
+    },
+    validation: {
+      title: 'Validazione',
+      sub: 'Controlli numerici del modello Python · coerenza, ortogonalità, residuo, cancellazione'
+    },
+    provenance: {
+      title: 'Provenienza',
+      sub: 'Dati reali WinGD/EnDyn vs stime dichiarate · perimetro e fonti'
+    }
+  };
+  const st = { rpm: 89, fw: 'medium', stiff: 1, chart: 'elastic', mode: 0, panel: 'overview' };
   let chain = null;
   let calc = null;
 
@@ -788,6 +926,21 @@ window.X72_RESULTS = {"engine":"6X72-1.2 FCV2","rating":{"rpm":89.0,"power_MW":2
     }).join('');
   }
 
+  function setPanel(name) {
+    if (!VIEW_META[name]) return snapshot();
+    st.panel = name;
+    document.querySelectorAll('.view').forEach((v) => {
+      v.hidden = v.dataset.view !== name;
+    });
+    document.querySelectorAll('#dashNav .sb-item').forEach((b) => {
+      b.classList.toggle('active', b.dataset.view === name);
+    });
+    $('pageTitle').innerHTML = 'X72-1.2 <span>' + VIEW_META[name].title + '</span>';
+    $('pageSub').textContent = VIEW_META[name].sub;
+    requestAnimationFrame(() => { if (calc) drawAll(); });
+    return snapshot();
+  }
+
   function setState(opts) {
     if (opts.rpm !== undefined) st.rpm = clamp(Number(opts.rpm), UI.rpm_min, UI.rpm_max);
     if (opts.fw !== undefined) st.fw = opts.fw;
@@ -805,6 +958,7 @@ window.X72_RESULTS = {"engine":"6X72-1.2 FCV2","rating":{"rpm":89.0,"power_MW":2
 
   function snapshot() {
     return {
+      panel: st.panel,
       rpm: st.rpm, flywheel: st.fw, stiffness_factor: st.stiff,
       chart_mode: st.chart, mode: st.mode + 1,
       mean_torque_MNm: calc.mean,
@@ -844,14 +998,19 @@ window.X72_RESULTS = {"engine":"6X72-1.2 FCV2","rating":{"rpm":89.0,"power_MW":2
       drawResponse();
     });
   });
+  document.querySelectorAll('#dashNav .sb-item').forEach((b) => {
+    b.addEventListener('click', () => setPanel(b.dataset.view));
+  });
   window.addEventListener('resize', () => { if (calc) drawAll(); });
 
   syncControls();
   recompute();
+  setPanel(st.panel);
 
   window.__dashboard = {
     state: st,
     setState,
+    setPanel,
     setChartMode(mode) { st.chart = mode; updateTexts(); drawResponse(); return snapshot(); },
     setMode(i) { st.mode = clamp(Number(i), 1, 6) - 1; updateTexts(); drawMode(); return snapshot(); },
     recompute,

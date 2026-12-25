@@ -336,19 +336,20 @@ a{color:#0b6172;text-decoration:none;border-bottom:1px dotted #8bb6bf}
 <p><img alt="Digital twin — scheda Dinamica X72-1.2" src="shots/integration_dynamics.png" /></p>
 <p><img alt="Digital twin — vista completa" src="shots/integration_full.png" /></p>
 <h2>7. Dashboard UI</h2>
-<p>La nuova dashboard <code>X72_1_2_Dashboard.html</code> (92 KB, autonoma, offline; generata da <code>build_dashboard.py</code> da <code>src/dashboard_template.html</code>, <code>src/dashboard.js</code> e dai due JSON) è il cruscotto di lettura e confronto del modello:</p>
+<p>La nuova dashboard <code>X72_1_2_Dashboard.html</code> (102 KB, autonoma, offline; generata da <code>build_dashboard.py</code> da <code>src/dashboard_template.html</code>, <code>src/dashboard.js</code> e dai due JSON) è il cruscotto di lettura e confronto del modello. La UI segue una organizzazione a <strong>sidebar sinistra persistente + contenuto selezionato a destra</strong>: il menu elenca sette voci sempre visibili e la vista attiva mostra un solo pannello:</p>
 <ul>
-<li>sei indicatori chiave (potenza/regime, coppia media, picco elastico, ripple, modo 1, incrocio ordine 24);</li>
+<li><strong>Panoramica</strong>: sei indicatori chiave (potenza/regime, coppia media, picco elastico, ripple, modo 1, incrocio ordine 24) più stato del modello e perimetro dati/stime;</li>
 <li><strong>Sweep di esercizio</strong>: slider 63–89 rpm, selezione volano e k, readout e grafico coppia gas+inerzia su 360°;</li>
 <li><strong>Risposta armonica</strong>: barre per ordine 1–24, scala log, serie gas+inerzia vs solo gas, toggle coppia netta;</li>
 <li><strong>Modi elastici</strong>: selettore M1–M6 e forma del modo su 7 nodi;</li>
 <li><strong>Sensibilità modo 1</strong>: heatmap 3 volani × 4 fattori k, celle cliccabili che applicano la catena;</li>
-<li><strong>Validazione numerica</strong> e <strong>provenienza dati</strong> (reali vs stime) con fonti;</li>
-<li>collegamenti a digital twin e report; limite dichiarato in pagina.</li>
+<li><strong>Validazione numerica</strong>;</li>
+<li><strong>Provenienza dati</strong> (reali vs stime) con fonti e limiti dichiarati;</li>
+<li>collegamenti a digital twin e report nella sidebar e nell’header.</li>
 </ul>
-<p><strong>QA browser eseguita</strong> (Chromium headless 1440×900 e 1460×1500): nessun errore JavaScript; baseline dashboard uguale a Python; slider 63 rpm → ripple 9,8268% e picco 3,9558 MNm; catena light/k 0,3 → modo 1 18,7435 Hz, ripple 11,6384%, picco 4,0170 MNm; click coppia netta, M3 e cella heatmap applicano correttamente la catena; reset a medium/k 1 restituisce il baseline.</p>
-<p><img alt="Dashboard X72-1.2 — vista completa" src="shots/dashboard_full.png" /></p>
-<p><img alt="Dashboard X72-1.2 — testata" src="shots/dashboard_top.png" /></p>
+<p><strong>QA browser eseguita</strong> (Chromium headless 1440×900 e 390×844): sidebar <code>position:sticky</code> a sinistra (h 900 al desktop, h 147 in layout mobile compatto), sette voci di menu e una sola vista visibile alla volta; click su ogni voce aggiorna il pannello e il titolo; canvas ridimensionati (Sweep 1010×220, Risposta 1010×280, Modi 1010×240); nessun errore JavaScript e nessun overflow orizzontale su mobile (docW 375 su viewport 390); baseline dashboard uguale a Python (2,5197 MNm; 4,8153% p-p; 5,2701 MNm ord. 3; 28,2138 Hz; 70,5346 rpm); slider 63 rpm → ripple 9,8268% e picco 3,9558 MNm; click coppia netta, M3 e cella heatmap applicano correttamente la catena; reset a medium/k 1 restituisce il baseline.</p>
+<p><img alt="Dashboard X72-1.2 — Sweep con sidebar" src="shots/dashboard_full.png" /></p>
+<p><img alt="Dashboard X72-1.2 — Panoramica con sidebar" src="shots/dashboard_top.png" /></p>
 <h2>8. Limiti dichiarati</h2>
 <ul>
 <li>Non è un calcolo TVC né una verifica di resistenza torsionale: mancano inerzie nodali ufficiali, rigidezze torsionali delle manovelle, damping del damper, inerzia elica/albero e condizioni di progetto.</li>
