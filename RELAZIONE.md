@@ -78,7 +78,14 @@ Il pannello sinistro ha due schede: **Ciclo** (lettura del ciclo due tempi) e **
 - Readout: coppia media, ripple rigido picco–picco, picco elastico e ordine, modo 1 e incrocio ordine 24; grafico della coppia gas+inerzia su 360° con marker all'angolo corrente.
 - Baseline browser verificata: 2.5197 MNm, 4.815% p-p, 5.2701 MNm (ordine 3), 28.2138 Hz, incrocio 70.5346 rpm. Incertezza dichiarata: `J`, `k`, `ζ` sono stime; modello solo motore, free-free, senza elica/governatore e non è un TVC WinGD.
 
-## 8. Limiti residui
+## 8. Dashboard UI e report
+
+- **Dashboard offline** `X72_1_2_Dashboard.html` (92 KB, generata da `build_dashboard.py`): sei indicatori chiave, sweep 63–89 rpm con volano/k, risposta armonica ordini 1–24 in scala log (gas+inerzia vs solo gas, toggle coppia netta), modi M1–M6 a 7 nodi, heatmap di sensibilità 3×4 cliccabile, validazione numerica, provenienza dati e fonti, collegamenti a twin e report. Il dataset è incorporato (nessun server, nessuna rete); il solver modale è in JS.
+- **QA browser dashboard** (Chromium headless, 1440×900 e 1460×1500): nessun errore JavaScript; baseline = Python (2,5197 MNm; 4,815% p-p; 5,2701 MNm ord. 3; 28,2138 Hz; 70,5346 rpm); slider 63 rpm → ripple 9,8268% e picco 3,9558 MNm; light/k 0,3 → modo 1 18,7435 Hz, ripple 11,6384%, picco 4,0170 MNm; click coppia netta/M3/cella heatmap applicano la catena; reset a medium/k 1 restituisce il baseline.
+- **Report** `REPORT_X72_1_2.md` → `X72_1_2_Report.html` (21 KB) → `X72_1_2_Report.pdf` (14 pagine, 2,5 MB, Chromium `printToPDF`); contiene sintesi, provenienza, modello, validazione, risultati, Campbell/sensibilità, integrazione twin, dashboard, limiti, riproducibilità e fonti. Le immagini del report caricano correttamente; QA browser senza errori.
+- **Limite**: la dashboard e il report non sono un TVC WinGD; `J`, `k`, `ζ` restano stime dichiarate e il modello è free-free del solo motore.
+
+## 9. Limiti residui
 
 - p–V qualitativa e pressione non calibrata; la scheda dinamica X72-1.2 è un modello di riferimento separato e non la dinamica del 3 cilindri visualizzato; `J`, `k`, `ζ` restano stime, senza elica/governatore/TVC.
 - Il rotore del turbo è animato in modo illustrativo (proporzionale a θ), non accoppiato fisicamente.

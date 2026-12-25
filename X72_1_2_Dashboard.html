@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maxwell · X72-1.2 — Dashboard dinamica torsionale</title>
+<style>
+:root{
+  --bg:#05090c; --panel:rgba(8,15,20,.86); --panel-2:rgba(5,11,15,.58);
+  --ink:#dbe8f1; --muted:#9ab1c1; --dim:#7b93a4; --line:rgba(129,193,224,.16);
+  --accent:#7dd3fc; --accent-2:#38bdf8; --amber:#e7a568; --bronze:#b7844d;
+  --green:#62d6a5; --red:#f0785e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 520px at 82% -8%,rgba(56,189,248,.06),transparent 64%),var(--bg);
+  color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit}
+.topbar{max-width:1320px;margin:0 auto;padding:22px 24px 16px;display:flex;justify-content:space-between;
+  align-items:flex-end;gap:20px;flex-wrap:wrap}
+.brand{min-width:280px}
+.brand .eyebrow{font-size:10px;letter-spacing:.30em;color:var(--muted);text-transform:uppercase;
+  display:flex;align-items:center;gap:10px}
+.brand .eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,var(--accent),transparent)}
+.brand h1{margin:9px 0 4px;font-size:23px;font-weight:650;letter-spacing:.01em;color:#e9f4fb;line-height:1.15}
+.brand h1 span{font-weight:400;color:var(--amber)}
+.brand .sub{font-size:11px;line-height:1.5;color:#9db2c1}
+.brand .sub b{color:var(--amber);font-weight:600}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:2px}
+.status{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--green);border:1px solid rgba(98,214,165,.26);
+  background:rgba(98,214,165,.06);border-radius:999px;padding:5px 9px}
+.status i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+  border:1px solid rgba(129,193,224,.18);background:rgba(17,31,40,.62);color:#cfe6f3;
+  font-size:10.5px;line-height:1;padding:7px 10px;border-radius:9px;white-space:nowrap;
+  transition:border-color .16s,background .16s,color .16s}
+.btn:hover{border-color:rgba(125,211,252,.5);background:rgba(24,48,62,.72);color:#eff9ff}
+.btn.amber{border-color:rgba(231,165,104,.28);color:#e8c39b}
+.btn.amber:hover{border-color:rgba(231,165,104,.62);background:rgba(82,53,27,.5);color:#fff1dd}
+main{max-width:1320px;margin:0 auto;padding:0 24px 36px}
+.kpi-strip{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);background:rgba(8,15,20,.56);border-radius:10px;overflow:hidden}
+.metric{padding:11px 13px 10px;min-width:0;border-right:1px solid rgba(129,193,224,.10)}
+.metric:last-child{border-right:0}
+.metric .k{display:block;font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
+.metric .v{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:18px;color:#e6f5ff;margin-top:4px;line-height:1.1;white-space:nowrap}
+.metric .v small{font-size:9px;color:var(--amber);font-family:inherit}
+.metric .s{display:block;font-size:8.8px;color:#8ea5b6;margin-top:4px;line-height:1.35}
+.layout{display:grid;gap:13px;grid-template-columns:394px minmax(0,1fr);margin-top:13px}
+.layout.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.layout.three{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 14px 12px;
+  box-shadow:0 16px 40px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.03);min-width:0}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.panel-head .t{font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:var(--accent);font-weight:650}
+.panel-head .s{font-size:9px;color:var(--dim);margin-top:3px;letter-spacing:.04em}
+.chip{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);
+  border:1px solid rgba(231,165,104,.28);padding:4px 7px;border-radius:999px;background:rgba(231,165,104,.06);white-space:nowrap}
+.chip.green{color:var(--green);border-color:rgba(98,214,165,.28);background:rgba(98,214,165,.06)}
+.seg{display:flex;gap:4px;background:rgba(4,10,14,.46);border:1px solid rgba(129,193,224,.10);padding:3px;border-radius:9px}
+.seg button{appearance:none;border:0;background:transparent;color:#8fa6b7;font:inherit;font-size:9px;
+  padding:6px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.seg button:hover{color:#dff3ff}
+.seg button.active{background:rgba(30,78,102,.62);color:#effaff;box-shadow:inset 0 0 0 1px rgba(125,211,252,.34)}
+.slider-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.slider-val{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:20px;color:var(--accent);line-height:1}
+.slider-val span{font-size:20px}
+.slider-sub{font-size:9px;color:var(--dim);letter-spacing:.03em}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;
+  background:linear-gradient(90deg,rgba(125,211,252,.7),rgba(125,211,252,.18));outline:none;margin:9px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+  background:#d9f2ff;border:2px solid #0d2532;box-shadow:0 0 0 3px rgba(125,211,252,.18),0 2px 8px rgba(0,0,0,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#d9f2ff;border:2px solid #0d2532;cursor:pointer}
+.selectrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.selectrow label{display:flex;flex-direction:column;gap:3px;font-size:8px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--dim)}
+.selectrow select{width:100%;appearance:none;border:1px solid rgba(129,193,224,.18);
+  background:rgba(10,24,32,.85);color:#d5e9f5;font:inherit;font-size:9.5px;padding:5px 7px;border-radius:7px;cursor:pointer}
+.readouts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.readout{border:1px solid rgba(129,193,224,.12);background:var(--panel-2);border-radius:8px;padding:6px 8px;min-width:0}
+.readout .k{display:block;font-size:8px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+.readout .v{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:14px;color:#e5f5ff;margin-top:2px;line-height:1.2;white-space:nowrap}
+.readout .u{font-size:8.5px;color:var(--muted);margin-left:3px}
+.readout .v small{font-size:8px;color:var(--amber);font-family:inherit;margin-left:3px}
+.readout.am .v{color:#ffd8a8}
+canvas{display:block;width:100%;border-radius:9px;border:1px solid rgba(129,193,224,.12);
+  background:rgba(4,9,13,.62);margin-top:9px}
+#torqueChart{height:176px}
+#responseChart{height:246px}
+#modeChart{height:188px}
+.chart-foot{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#8fa6b7;margin-top:5px}
+.chart-foot span:last-child{text-align:right}
+.micro{font-size:9.1px;line-height:1.45;color:#b0c8d7;margin-top:7px;padding-top:6px;
+  border-top:1px solid rgba(129,193,224,.10)}
+.micro b{color:#a9c7d9;font-weight:600}
+.micro .lg{display:inline-flex;align-items:center;gap:4px;margin-right:9px}
+.micro .lg i{width:7px;height:7px;border-radius:2px;display:inline-block}
+.mode-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.mode-tabs button{appearance:none;border:1px solid rgba(129,193,224,.14);background:rgba(5,12,16,.55);
+  color:#8fa6b7;font:inherit;font-size:9px;padding:4px 7px;border-radius:6px;cursor:pointer}
+.mode-tabs button:hover{color:#dff3ff;border-color:rgba(125,211,252,.4)}
+.mode-tabs button.active{border-color:rgba(125,211,252,.6);background:rgba(30,78,102,.62);color:#effaff}
+.heatmap{display:grid;grid-template-columns:66px repeat(4,1fr);gap:4px}
+.hm-corner,.hm-col,.hm-row{font-size:8px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;
+  display:flex;align-items:center}
+.hm-col{justify-content:center;padding-bottom:1px}
+.hm-row{justify-content:flex-start}
+.hm-cell{appearance:none;border:1px solid rgba(129,193,224,.15);border-radius:7px;background:rgba(7,15,21,.6);
+  color:#d8e9f4;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;
+  padding:7px 4px;cursor:pointer;text-align:center;min-height:34px;transition:border-color .14s,background .14s}
+.hm-cell:hover{border-color:rgba(125,211,252,.55)}
+.hm-cell small{display:block;font-size:7px;color:var(--dim);margin-top:1px;letter-spacing:.05em}
+.hm-cell.is-current{border-color:rgba(231,165,104,.78);box-shadow:inset 0 0 0 1px rgba(231,165,104,.28);
+  color:#fff0dc;background:rgba(82,53,27,.5)}
+.hm-cell.is-baseline::after{content:"base";display:block;font-size:7px;color:var(--amber);margin-top:1px}
+.heat-foot{font-size:8.5px;color:var(--dim);margin-top:6px;line-height:1.4}
+.val-table{display:grid;gap:4px}
+.val-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto;gap:8px;align-items:center;
+  border-bottom:1px solid rgba(129,193,224,.08);padding:5px 0;font-size:9px}
+.val-row:last-child{border-bottom:0}
+.val-row .vk{color:#8fa6b7;line-height:1.3}
+.val-row .vv{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e5f5ff;text-align:right;font-size:9px}
+.val-row .vb{font-size:7.5px;letter-spacing:.10em;text-transform:uppercase;color:var(--green);
+  border:1px solid rgba(98,214,165,.24);border-radius:999px;padding:2px 6px;background:rgba(98,214,165,.05)}
+.val-row .vb.neutral{color:var(--muted);border-color:rgba(129,193,224,.18);background:rgba(129,193,224,.04)}
+.prov-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.prov-two h3{margin:0 0 5px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:650}
+.prov-two ul{margin:0;padding-left:15px;font-size:9.4px;line-height:1.48;color:#b1c5d2}
+.prov-two li{margin-bottom:3px}
+.prov-two li b{color:#d8e9f4;font-weight:600}
+.prov-two li code{font-family:ui-monospace,monospace;color:#b9d6e7;font-size:8.5px}
+.prov-two .real h3{color:var(--green)}
+.footer{margin-top:13px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:13px}
+.foot-box{border:1px solid rgba(231,165,104,.16);background:rgba(30,22,14,.28);border-radius:11px;padding:11px 13px;
+  font-size:9.2px;line-height:1.48;color:#c0b6a8}
+.foot-box b{color:#e4c49e;font-weight:650}
+.foot-box.src{border-color:rgba(129,193,224,.12);background:rgba(5,11,15,.42);color:#a0b6c6}
+.foot-box.src a{color:#7dd3fc;text-decoration:none}
+.foot-box.src a:hover{text-decoration:underline}
+.foot-box .src-line{margin-bottom:3px}
+@media(max-width:1080px){
+  .layout{grid-template-columns:1fr}
+  .layout.two,.layout.three,.footer{grid-template-columns:1fr}
+  .kpi-strip{grid-template-columns:repeat(3,1fr)}
+  .metric:nth-child(3){border-right:0}
+}
+@media(max-width:640px){
+  .topbar{padding:18px 16px 14px}
+  main{padding:0 16px 28px}
+  .kpi-strip{grid-template-columns:1fr 1fr}
+  .metric{border-right:0;border-bottom:1px solid rgba(129,193,224,.08)}
+  .prov-two{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="eyebrow">Maxwell · Aletheia · Monitor dinamica</div>
+    <h1>X72-1.2 <span>Dinamica torsionale</span></h1>
+    <div class="sub"><b>6X72-1.2 FCV2 · R1</b> · 89 rpm · MIP 21 bar · gas/masse pubblici WinGD/EnDyn + J, k, ζ dichiarati come stime</div>
+  </div>
+  <div class="actions">
+    <span class="status"><i></i>baseline verificata</span>
+    <a class="btn" href="./Maxwell_Marine_Engine_3D.html">Digital twin ↗</a>
+    <a class="btn amber" href="./X72_1_2_Report.html">Report tecnico ↗</a>
+  </div>
+</header>
+<main>
+  <section class="kpi-strip" aria-label="Indicatori chiave">
+    <div class="metric"><span class="k">Potenza / regime</span><span class="v">23.52 <small>MW</small></span><span class="s">89 rpm · MIP 21 bar</span></div>
+    <div class="metric"><span class="k">Coppia media</span><span class="v"><span id="kpiMean">2.5197</span> <small>MNm</small></span><span class="s">errore −0.155% vs P/ω</span></div>
+    <div class="metric"><span class="k">Picco elastico</span><span class="v"><span id="kpiPeak">5.2701</span> <small>MNm</small></span><span class="s" id="kpiPeakSub">ordine 3 · gas+inerzia</span></div>
+    <div class="metric"><span class="k">Ripple p-p</span><span class="v"><span id="kpiRipple">4.815</span> <small>%</small></span><span class="s">RMS 1.70% · solo motore</span></div>
+    <div class="metric"><span class="k">Modo 1 stimato</span><span class="v"><span id="kpiMode">28.21</span> <small>Hz</small></span><span class="s">free-free · J/k/ζ stimati</span></div>
+    <div class="metric"><span class="k">Incrocio ord.24</span><span class="v"><span id="kpiCross">70.53</span> <small>rpm</small></span><span class="s">modo 1 · non dominante</span></div>
+  </section>
+
+  <div class="layout">
+    <section class="panel" aria-label="Sweep di esercizio">
+      <div class="panel-head">
+        <div><div class="t">Sweep di esercizio</div><div class="s">Gas rt_602a + inerzia m_osc · 6 cilindri</div></div>
+        <span class="chip" id="stateChip">baseline</span>
+      </div>
+      <div class="slider-head">
+        <div class="slider-val"><span id="rpmVal">89</span> rpm</div>
+        <div class="slider-sub">63–89 rpm · campo X72</div>
+      </div>
+      <input id="rpmSlider" type="range" min="63" max="89" step="1" value="89" aria-label="Regime X72 rpm">
+      <div class="selectrow">
+        <label>Volano
+          <select id="flywheelSel">
+            <option value="light">Light · 1.42 t</option>
+            <option value="medium" selected>Medium · 12.78 t</option>
+            <option value="heavy">Heavy · 18.59 t</option>
+          </select>
+        </label>
+        <label>Rigidezza k
+          <select id="stiffSel">
+            <option value="0.3">0.3× (stima bassa)</option>
+            <option value="0.5">0.5×</option>
+            <option value="0.75">0.75×</option>
+            <option value="1" selected>1.0× (base)</option>
+          </select>
+        </label>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span class="k">Coppia media</span><span class="v" id="meanVal">2.52</span><span class="u">MNm</span></div>
+        <div class="readout am"><span class="k">Ripple p-p</span><span class="v" id="rippleVal">4.82</span><span class="u">%</span></div>
+        <div class="readout"><span class="k">Picco elastico</span><span class="v" id="peakVal">5.27</span><span class="u">MNm</span><span class="v"><small id="peakOrd">ord. 3</small></span></div>
+        <div class="readout"><span class="k">Modo 1</span><span class="v" id="modeVal">28.2</span><span class="u">Hz</span><span class="v"><small id="modeCrit">ord.24 @70.5</small></span></div>
+      </div>
+      <canvas id="torqueChart" width="700" height="352" aria-label="Coppia gas più inerzia su 360 gradi"></canvas>
+      <div class="chart-foot"><span>coppia gas+inerzia · 360°</span><span id="torqueFoot">89 rpm · medium · k 1.00×</span></div>
+      <div class="micro"><b>Dati reali:</b> gas rt_602a, masse EnDyn. <b>Stime:</b> J, k, ζ. Solo motore, free-free; niente elica/governatore; non è un TVC WinGD.</div>
+    </section>
+
+    <section class="panel" aria-label="Risposta armonica">
+      <div class="panel-head">
+        <div><div class="t">Risposta armonica</div><div class="s">Ordini 1–24 · picco elastico o coppia netta</div></div>
+        <div class="seg" id="respMode" role="tablist" aria-label="Tipo di risposta">
+          <button type="button" class="active" data-mode="elastic">Elastica</button>
+          <button type="button" data-mode="net">Coppia netta</button>
+        </div>
+      </div>
+      <canvas id="responseChart" width="760" height="492" aria-label="Risposta armonica per ordine"></canvas>
+      <div class="chart-foot"><span id="responseFoot">max 5.27 MNm · ord. 3 · gas+inerzia</span><span id="responseLegend">■ gas+inerzia　■ solo gas</span></div>
+      <div class="micro"><span class="lg"><i style="background:#7dd3fc"></i>gas+inerzia</span><span class="lg"><i style="background:#e7a568"></i>solo gas</span> scala log; ordini non multipli di 6 si annullano nella coppia netta ma restano locali. <span id="respNote"></span></div>
+    </section>
+  </div>
+
+  <div class="layout two">
+    <section class="panel" aria-label="Modi elastici">
+      <div class="panel-head">
+        <div><div class="t">Modi elastici</div><div class="s">7 nodi · Φ normalizzati in massa</div></div>
+        <div class="mode-tabs" id="modeTabs"></div>
+      </div>
+      <canvas id="modeChart" width="640" height="376" aria-label="Forma dei modi elastici"></canvas>
+      <div class="chart-foot"><span id="modeFoot">modo 1 · 28.21 Hz</span><span>cyl6 → volano · baseline</span></div>
+    </section>
+    <section class="panel" aria-label="Sensibilità modo 1">
+      <div class="panel-head">
+        <div><div class="t">Sensibilità modo 1</div><div class="s">Volano × fattore rigidezza · Hz</div></div>
+        <span class="chip amber">14.3–34.2 Hz</span>
+      </div>
+      <div id="heatmap" class="heatmap" aria-label="Matrice di sensibilità"></div>
+      <div class="heat-foot" id="heatFoot">Click una cella per applicare la catena · baseline 28.21 Hz</div>
+    </section>
+  </div>
+
+  <div class="layout three">
+    <section class="panel" aria-label="Validazione">
+      <div class="panel-head">
+        <div><div class="t">Validazione numerica</div><div class="s">Controlli eseguiti dal modello Python</div></div>
+        <span class="chip green">superata</span>
+      </div>
+      <div class="val-table" id="validationGrid"></div>
+      <div class="micro" id="tuningNote"></div>
+    </section>
+    <section class="panel" aria-label="Provenienza">
+      <div class="panel-head">
+        <div><div class="t">Provenienza dati</div><div class="s">Dati reali vs stime dichiarate</div></div>
+      </div>
+      <div class="prov-two">
+        <div class="real"><h3>Dati reali</h3><ul id="realList"></ul></div>
+        <div><h3>Stime dichiarate</h3><ul id="assumeList"></ul></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer">
+    <div class="foot-box">
+      <b>Limiti dichiarati.</b> Il modello è una catena libera–libera del solo motore: niente elica, shaft generator, PTO, damper o governatore. J, k e ζ sono stime; la risposta dipende dalla catena e il TVC WinGD o un EnDyn licensee resta necessario per i valori ufficiali. La scheda dinamica del digital twin è un modulo di riferimento separato, non la dinamica del 3 cilindri visualizzato.
+    </div>
+    <div class="foot-box src" id="srcBox">
+      <b>Fonti.</b><div id="srcList"></div>
+      <div class="src-line" style="color:#7b93a4;margin-top:5px">Build X72_1_2_Dashboard.html · Maxwell · Aletheia · 25-12-2026</div>
+    </div>
+  </div>
+</main>
+<script>
+window.X72_UI = {"engine":"6X72-1.2 FCV2","rpm_rated":89.0,"rpm_min":63.0,"rpm_max":89.0,"mip_bar":21.0,"n_cyl":6,"phases_node_deg":[300.0,60.0,180.0,120.0,240.0,0.0],"node_labels":["cyl6","cyl5","cyl4","cyl3","cyl2","cyl1","flywheel"],"gas_nm":{"0":[419947.9201869819,0.0],"1":[520943.68878731417,932658.6993651502],"2":[41828.199887387054,1111076.89391412],"3":[-122071.71496869657,879110.3189826974],"4":[-150495.2716824284,646557.9591529175],"5":[-165579.82708966572,439604.3993813556],"6":[-135990.6433245648,290421.540560334],"7":[-113014.88616555675,200423.24670394618],"8":[-90386.44002382115,121587.0416375774],"9":[-61287.914783366126,74011.45991295592],"10":[-47948.684256694076,47628.16653129431],"11":[-33767.34973527035,24116.73879646513],"12":[-21615.708948837735,14084.297979565396],"13":[-17228.18854977709,6440.722785675545],"14":[-11492.013032337361,-132.10213525217776],"15":[-7615.899828815134,-1548.6879267138174],"16":[-5448.9040563944,-3519.9568342845537],"17":[-3710.0508255104937,-4578.490520743258],"18":[-2179.4076205569454,-4718.639982157073],"19":[-1560.5700215506445,-4570.769196612011],"20":[-1149.9645215288424,-4816.427856819822],"21":[12.333743483096006,-4524.035447213782],"22":[-71.91929943474572,-3916.7140397237395],"23":[477.9087040922212,-3870.9481088532325],"24":[753.3499419779531,-3079.5535601360198]},"inertia_89_nm":{"0":[0.0,0.0],"1":[-0.0008841879022014609,-271299.4306699592],"2":[-0.0011721740946224733,1018379.1069939025],"3":[0.0010747762929626018,843097.0708603024],"4":[-6.78821753287151e-05,144732.7984692137],"5":[0.00031003299775350657,-51284.25260594797],"6":[0.0018912049277936814,-15587.021665019449],"7":[5.464467279097491e-05,3886.8589110931603],"8":[-0.00038241186786125425,1492.12900473215],"9":[-0.0009925567577631217,-299.7836243412885],"10":[-0.0012167876051481243,-133.9113101205427],"11":[0.00018913314050150363,23.054659153496083],"12":[0.001367219943174014,11.537266996376061],"13":[0.001114536515522957,-1.7629837137506001],"14":[-0.00014703624551007236,-0.968366845194538],"15":[-0.0006116570008012908,0.13100616414453725],"16":[-0.0005031696900180578,0.07837274746473769],"17":[0.0001453436526434563,-0.008514834648241603],"18":[0.00038713337784431026,-0.00527881460724425],"19":[-0.0005454106582071709,0.001063107858979797],"20":[-0.0011805151898591315,0.0015609222312856414],"21":[-0.0010888763235549505,0.001294841422501341],"22":[-4.618445646836772e-05,-0.00044237359671958545],"23":[0.0010770879806429796,-0.0015372323773817954],"24":[0.0009945530721610831,0.00010177715871364894]},"chains":[{"flywheel":"light","stiffness_factor":0.3,"wn2":[13869.576668715481,51939.31643328362,104564.23454843297,158570.97702207533,200263.90294802183,265371.6380417893],"wn_hz":[18.743545053513788,36.271728035048945,51.46496869498284,63.3770445098196,71.22319791951186,81.98745097803096],"Phi":[[0.0038858198630119254,-0.0035034017182442737,-0.0028958246424515125,-0.0021002527467791667,0.0011400996658189578,1.9817295782275005e-05],[0.002891003211749008,-0.00014460790443804667,0.0026934132981061157,0.004047160941271381,-0.003074367460721522,-7.725517258129922e-05],[0.0011560549446902777,0.003352824916229605,0.0030840879090027295,-0.0016514151479890098,0.004075803949676271,0.00020409686150556742],[-0.0008748573014761468,0.003635825452765407,-0.0024778427933906913,-0.0025163196227400934,-0.00384055108066095,-0.0005142932664700812],[-0.0026817955494467757,0.00043307441955324635,-0.0032572833033419966,0.003984012165651357,0.002439989794254475,0.0012865158639954253],[-0.0038021618610115473,-0.0031848752686513405,0.0022501663371999204,-0.0011768101418362183,-0.0002990814623651643,-0.0032145070960017947],[-0.00405616926754654,-0.004160576478784198,0.004262628742579504,-0.004143163373390583,-0.0031222940562262652,0.016220241804041715]],"ks":[1093652401.7228441,1093652401.7228441,1093652401.7228441,1093652401.7228441,1093652401.7228441,632780520.8356088],"j_total":123980.37758599999,"k_cyl":1093652401.7228441,"k_fw":632780520.8356088},{"flywheel":"light","stiffness_factor":0.5,"wn2":[23115.961114525864,86565.52738880608,174273.7242473884,264284.9617034589,333773.1715800364,442286.06340298214],"wn_hz":[24.1978126137158,46.82659953930309,66.44098888958489,81.81941263945917,91.94875313530139,105.84534407863697],"Phi":[[0.003885819863011922,-0.003503401718244273,-0.002895824642451513,-0.0021002527467791654,0.0011400996658189576,1.9817295782274948e-05],[0.0028910032117490034,-0.00014460790443804295,0.002693413298106119,0.004047160941271379,-0.0030743674607215214,-7.725517258129908e-05],[0.0011560549446902708,0.003352824916229608,0.0030840879090027282,-0.001651415147989011,0.004075803949676272,0.0002040968615055671],[-0.0008748573014761514,0.003635825452765407,-0.002477842793390695,-0.0025163196227400916,-0.003840551080660946,-0.0005142932664700809],[-0.0026817955494467783,0.00043307441955324656,-0.0032572833033419966,0.0039840121656513575,0.002439989794254475,0.0012865158639954247],[-0.0038021618610115473,-0.0031848752686513384,0.0022501663371999213,-0.001176810141836219,-0.0002990814623651646,-0.003214507096001795],[-0.0040561692675465414,-0.004160576478784195,0.004262628742579504,-0.004143163373390586,-0.003122294056226263,0.01622024180404172]],"ks":[1822754002.871407,1822754002.871407,1822754002.871407,1822754002.871407,1822754002.871407,1054634201.3926815],"j_total":123980.37758599999,"k_cyl":1822754002.871407,"k_fw":1054634201.3926815},{"flywheel":"light","stiffness_factor":0.75,"wn2":[34673.941671788736,129848.29108320906,261410.58637108238,396427.4425551884,500659.7573700545,663429.0951044734],"wn_hz":[29.636146897543107,57.350637630469194,81.37326039270462,100.20790601044978,112.61376383331165,129.63354232098877],"Phi":[[0.0038858198630119197,-0.003503401718244272,-0.0028958246424515134,-0.0021002527467791662,0.0011400996658189602,1.981729578227493e-05],[0.002891003211749004,-0.00014460790443804393,0.0026934132981061157,0.004047160941271378,-0.003074367460721525,-7.725517258129899e-05],[0.0011560549446902743,0.0033528249162296073,0.0030840879090027295,-0.0016514151479890067,0.0040758039496762745,0.00020409686150556688],[-0.0008748573014761483,0.0036358254527654086,-0.0024778427933906952,-0.002516319622740097,-0.003840551080660949,-0.0005142932664700805],[-0.002681795549446778,0.00043307441955325,-0.003257283303341997,0.003984012165651361,0.002439989794254472,0.001286515863995424],[-0.003802161861011552,-0.0031848752686513327,0.002250166337199919,-0.0011768101418362193,-0.0002990814623651644,-0.003214507096001796],[-0.004056169267546546,-0.0041605764787841885,0.004262628742579503,-0.004143163373390585,-0.0031222940562262613,0.016220241804041725]],"ks":[2734131004.3071103,2734131004.3071103,2734131004.3071103,2734131004.3071103,2734131004.3071103,1581951302.0890224],"j_total":123980.37758599999,"k_cyl":2734131004.3071103,"k_fw":1581951302.0890224},{"flywheel":"light","stiffness_factor":1.0,"wn2":[46231.92222905173,173131.05477761215,348547.4484947768,528569.9234069178,667546.3431600728,884572.1268059643],"wn_hz":[34.22087477807964,66.22281214829616,93.96174758513108,115.7101230201238,130.03517372723888,149.68792111005519],"Phi":[[0.003885819863011922,-0.003503401718244273,-0.002895824642451513,-0.0021002527467791654,0.0011400996658189576,1.9817295782274948e-05],[0.0028910032117490034,-0.00014460790443804295,0.002693413298106119,0.004047160941271379,-0.0030743674607215214,-7.725517258129908e-05],[0.0011560549446902708,0.003352824916229608,0.0030840879090027282,-0.001651415147989011,0.004075803949676272,0.0002040968615055671],[-0.0008748573014761514,0.003635825452765407,-0.002477842793390695,-0.0025163196227400916,-0.003840551080660946,-0.0005142932664700809],[-0.0026817955494467783,0.00043307441955324656,-0.0032572833033419966,0.0039840121656513575,0.002439989794254475,0.0012865158639954247],[-0.0038021618610115473,-0.0031848752686513384,0.0022501663371999213,-0.001176810141836219,-0.0002990814623651646,-0.003214507096001795],[-0.0040561692675465414,-0.004160576478784195,0.004262628742579504,-0.004143163373390586,-0.003122294056226263,0.01622024180404172]],"ks":[3645508005.742814,3645508005.742814,3645508005.742814,3645508005.742814,3645508005.742814,2109268402.785363],"j_total":123980.37758599999,"k_cyl":3645508005.742814,"k_fw":2109268402.785363},{"flywheel":"medium","stiffness_factor":0.3,"wn2":[9427.691217201364,32571.00020409714,68481.661288107,117177.33546602108,166754.87461603756,203296.70581303962],"wn_hz":[15.453355890722525,28.723388958712494,41.64925863537268,54.4806073880251,64.99192502578023,71.76047460748379],"Phi":[[-0.0034660475407115358,-0.0031452093923011455,0.0030537288229632808,-0.0026303244969125778,-0.0018968181971809467,-0.000989142686101766],[-0.002862881278699434,-0.0012542690146366655,-0.0008064011856942439,0.0030588613931578942,0.003941683649904656,0.002722673505582414],[-0.0017615125600923306,0.001390754041922104,-0.00364718285126781,0.002131969647916898,-0.0023525150985640162,-0.00378250300225844],[-0.00035360305291308404,0.0031996378640922526,-0.0018776664886168606,-0.0034062054782241775,-0.001405554009639727,0.0039063858013561135],[0.0011158409338589783,0.003084858210652106,0.0022653536064078062,-0.0015770249156888641,0.0038677730397421186,-0.0030636682069938837],[0.0023911047782150937,0.0011154220869080756,0.0035448059312498626,0.003663137033043404,-0.002764099929625144,0.0014628731863613547],[0.0038760161966036005,-0.0034474372991692933,-0.0019883226617095785,-0.0009738232636736233,0.00047853008416004115,-0.0002014660630319775]],"ks":[1093652401.7228441,1093652401.7228441,1093652401.7228441,1093652401.7228441,1093652401.7228441,632780520.8356088],"j_total":146836.90206599998,"k_cyl":1093652401.7228441,"k_fw":632780520.8356088},{"flywheel":"medium","stiffness_factor":0.5,"wn2":[15712.818695335645,54285.000340161925,114136.10214684498,195295.5591100352,277924.7910267292,338827.8430217328],"wn_hz":[19.95019666926157,37.08173569457717,53.76896169222795,70.33416170169534,83.90421442093594,92.64237435690833],"Phi":[[-0.0034660475407115384,-0.0031452093923011485,0.003053728822963283,-0.0026303244969125795,-0.00189681819718094,-0.0009891426861017676],[-0.0028628812786994397,-0.001254269014636667,-0.0008064011856942438,0.0030588613931578964,0.003941683649904645,0.0027226735055824154],[-0.001761512560092338,0.001390754041922102,-0.003647182851267808,0.0021319696479168955,-0.0023525150985640115,-0.0037825030022584426],[-0.0003536030529130926,0.0031996378640922526,-0.00187766648861686,-0.0034062054782241793,-0.0014055540096397292,0.003906385801356109],[0.0011158409338589712,0.003084858210652108,0.0022653536064078036,-0.0015770249156888607,0.0038677730397421216,-0.003063668206993875],[0.0023911047782150877,0.0011154220869080782,0.003544805931249862,0.003663137033043401,-0.0027640999296251476,0.0014628731863613501],[0.0038760161966035966,-0.0034474372991692916,-0.001988322661709577,-0.0009738232636736238,0.0004785300841600419,-0.0002014660630319768]],"ks":[1822754002.871407,1822754002.871407,1822754002.871407,1822754002.871407,1822754002.871407,1054634201.3926815],"j_total":146836.90206599998,"k_cyl":1822754002.871407,"k_fw":1054634201.3926815},{"flywheel":"medium","stiffness_factor":0.75,"wn2":[23569.228043003484,81427.50051024291,171204.15322026753,292943.33866505255,416887.1865400939,508241.7645325991],"wn_hz":[24.433901053931674,45.41566561423183,65.853260072607,86.14140382777805,102.76125630018151,113.46327286716314],"Phi":[[-0.003466047540711537,-0.0031452093923011507,0.0030537288229632847,-0.0026303244969125786,-0.0018968181971809434,-0.000989142686101767],[-0.0028628812786994392,-0.0012542690146366687,-0.000806401185694245,0.0030588613931578964,0.003941683649904651,0.0027226735055824137],[-0.0017615125600923388,0.0013907540419221002,-0.0036471828512678103,0.002131969647916898,-0.002352515098564016,-0.0037825030022584417],[-0.0003536030529130951,0.0031996378640922517,-0.001877666488616861,-0.0034062054782241797,-0.00140555400963973,0.003906385801356108],[0.0011158409338589686,0.0030848582106521062,0.0022653536064078045,-0.001577024915688863,0.0038677730397421216,-0.0030636682069938815],[0.0023911047782150877,0.0011154220869080771,0.0035448059312498635,0.0036631370330434047,-0.002764099929625147,0.0014628731863613534],[0.003876016196603598,-0.0034474372991692903,-0.0019883226617095798,-0.0009738232636736248,0.00047853008416004185,-0.00020146606303197731]],"ks":[2734131004.3071103,2734131004.3071103,2734131004.3071103,2734131004.3071103,2734131004.3071103,1581951302.0890224],"j_total":146836.90206599998,"k_cyl":2734131004.3071103,"k_fw":1581951302.0890224},{"flywheel":"medium","stiffness_factor":1.0,"wn2":[31425.63739067129,108570.00068032385,228272.20429368995,390591.1182200704,555849.5820534584,677655.6860434656],"wn_hz":[28.213838701680253,52.441493535605545,76.04079485986816,99.46752537667987,118.65847797434783,131.0161022659852],"Phi":[[-0.0034660475407115384,-0.0031452093923011485,0.003053728822963283,-0.0026303244969125795,-0.00189681819718094,-0.0009891426861017676],[-0.0028628812786994397,-0.001254269014636667,-0.0008064011856942438,0.0030588613931578964,0.003941683649904645,0.0027226735055824154],[-0.001761512560092338,0.001390754041922102,-0.003647182851267808,0.0021319696479168955,-0.0023525150985640115,-0.0037825030022584426],[-0.0003536030529130926,0.0031996378640922526,-0.00187766648861686,-0.0034062054782241793,-0.0014055540096397292,0.003906385801356109],[0.0011158409338589712,0.003084858210652108,0.0022653536064078036,-0.0015770249156888607,0.0038677730397421216,-0.003063668206993875],[0.0023911047782150877,0.0011154220869080782,0.003544805931249862,0.003663137033043401,-0.0027640999296251476,0.0014628731863613501],[0.0038760161966035966,-0.0034474372991692916,-0.001988322661709577,-0.0009738232636736238,0.0004785300841600419,-0.0002014660630319768]],"ks":[3645508005.742814,3645508005.742814,3645508005.742814,3645508005.742814,3645508005.742814,2109268402.785363],"j_total":146836.90206599998,"k_cyl":3645508005.742814,"k_fw":2109268402.785363},{"flywheel":"heavy","stiffness_factor":0.3,"wn2":[8051.7620352043205,29425.550509581684,66487.57833051702,116355.75719390612,166467.97031474873,203234.12520830074],"wn_hz":[14.281229462246417,27.301243593278915,41.038397062874644,54.289278505260654,64.93599115827041,71.74942878277866],"Phi":[[-0.0033460909703204927,0.00323453671347313,-0.0031411383884018076,0.002660489300552393,-0.0019075041312018176,-0.0009928398108831867],[-0.002848782505614492,0.0014776900510623126,0.000713864979229229,-0.003053594032784586,0.003953787736191579,0.002731703184232774],[-0.0019280774068316942,-0.001081767638600974,0.003692768169573037,-0.0022093007675429302,-0.002333939381206722,-0.0037914754047802235],[-0.000720814284513166,-0.0030536605442678957,0.0021396730938908256,0.0033800327019666097,-0.0014500438057424082,0.003908701078428103],[0.0005935789332955821,-0.0033669501287896053,-0.002039363905596728,0.001709878781532027,0.003889480372008236,-0.003054238342943711],[0.001819752245962069,-0.001851472374969327,-0.0037155647508642182,-0.0036326784992731795,-0.002722413693552972,0.0014405034254690642],[0.003471541366033055,0.002505832340573997,0.0012685445243990367,0.000618234129512857,0.0003080625247104555,-0.00013083757448323905]],"ks":[1093652401.7228441,1093652401.7228441,1093652401.7228441,1093652401.7228441,1093652401.7228441,632780520.8356088],"j_total":158516.66655599998,"k_cyl":1093652401.7228441,"k_fw":632780520.8356088},{"flywheel":"heavy","stiffness_factor":0.5,"wn2":[13419.60339200717,49042.584182636114,110812.63055086171,193926.2619898434,277446.617191248,338723.5420138346],"wn_hz":[18.436987956882337,35.24575392250705,52.980342793186956,70.08715717616357,83.83200410848447,92.62811425853228],"Phi":[[-0.00334609097032049,0.0032345367134731305,-0.003141138388401803,0.002660489300552393,-0.0019075041312018144,-0.000992839810883188],[-0.0028487825056144893,0.0014776900510623115,0.00071386497922923,-0.0030535940327845834,0.0039537877361915785,0.0027317031842327734],[-0.0019280774068316916,-0.0010817676386009776,0.003692768169573033,-0.0022093007675429333,-0.0023339393812067187,-0.003791475404780224],[-0.0007208142845131617,-0.0030536605442678983,0.0021396730938908204,0.003380032701966609,-0.001450043805742411,0.003908701078428103],[0.0005935789332955877,-0.003366950128789603,-0.0020393639055967298,0.0017098787815320292,0.0038894803720082335,-0.003054238342943708],[0.0018197522459620745,-0.001851472374969325,-0.003715564750864223,-0.0036326784992731765,-0.002722413693552967,0.0014405034254690618],[0.003471541366033058,0.002505832340573997,0.001268544524399038,0.0006182341295128567,0.00030806252471045483,-0.00013083757448323872]],"ks":[1822754002.871407,1822754002.871407,1822754002.871407,1822754002.871407,1822754002.871407,1054634201.3926815],"j_total":158516.66655599998,"k_cyl":1822754002.871407,"k_fw":1054634201.3926815},{"flywheel":"heavy","stiffness_factor":0.75,"wn2":[20129.40508801082,73563.87627395424,166218.9458262925,290889.3929847652,416169.9257868719,508085.31302075175],"wn_hz":[22.580606444100173,43.16705635492051,64.88740312052406,85.83888630192257,102.67281709034496,113.44580788481152],"Phi":[[-0.0033460909703204953,0.0032345367134731344,-0.003141138388401806,0.002660489300552392,-0.0019075041312018163,-0.0009928398108831856],[-0.002848782505614495,0.0014776900510623144,0.0007138649792292304,-0.003053594032784583,0.003953787736191581,0.0027317031842327717],[-0.001928077406831699,-0.0010817676386009748,0.003692768169573037,-0.0022093007675429302,-0.002333939381206723,-0.0037914754047802227],[-0.0007208142845131712,-0.0030536605442678974,0.0021396730938908234,0.0033800327019666092,-0.0014500438057424066,0.003908701078428104],[0.0005935789332955774,-0.0033669501287896053,-0.002039363905596729,0.0017098787815320272,0.003889480372008233,-0.0030542383429437137],[0.0018197522459620658,-0.001851472374969327,-0.0037155647508642213,-0.0036326784992731765,-0.002722413693552968,0.0014405034254690655],[0.0034715413660330523,0.002505832340573998,0.0012685445243990387,0.0006182341295128573,0.0003080625247104552,-0.0001308375744832392]],"ks":[2734131004.3071103,2734131004.3071103,2734131004.3071103,2734131004.3071103,2734131004.3071103,1581951302.0890224],"j_total":158516.66655599998,"k_cyl":2734131004.3071103,"k_fw":1581951302.0890224},{"flywheel":"heavy","stiffness_factor":1.0,"wn2":[26839.20678401434,98085.16836527223,221625.26110172342,387852.5239796868,554893.234382496,677447.0840276692],"wn_hz":[26.07383841793242,49.84502321327418,74.92551931730067,99.11820822670532,118.55635717113577,130.99593544146103],"Phi":[[-0.00334609097032049,0.0032345367134731305,-0.003141138388401803,0.002660489300552393,-0.0019075041312018144,-0.000992839810883188],[-0.0028487825056144893,0.0014776900510623115,0.00071386497922923,-0.0030535940327845834,0.0039537877361915785,0.0027317031842327734],[-0.0019280774068316916,-0.0010817676386009776,0.003692768169573033,-0.0022093007675429333,-0.0023339393812067187,-0.003791475404780224],[-0.0007208142845131617,-0.0030536605442678983,0.0021396730938908204,0.003380032701966609,-0.001450043805742411,0.003908701078428103],[0.0005935789332955877,-0.003366950128789603,-0.0020393639055967298,0.0017098787815320292,0.0038894803720082335,-0.003054238342943708],[0.0018197522459620745,-0.001851472374969325,-0.003715564750864223,-0.0036326784992731765,-0.002722413693552967,0.0014405034254690618],[0.003471541366033058,0.002505832340573997,0.001268544524399038,0.0006182341295128567,0.00030806252471045483,-0.00013083757448323872]],"ks":[3645508005.742814,3645508005.742814,3645508005.742814,3645508005.742814,3645508005.742814,2109268402.785363],"j_total":158516.66655599998,"k_cyl":3645508005.742814,"k_fw":2109268402.785363}],"baseline_mode_hz":[28.213838701680253,52.441493535605545,76.04079485986816,99.46752537667987,118.65847797434783,131.0161022659852],"mean_torque_MNm":2.519687521121891,"validation_error_pct":-0.15461582948431998,"damping_zeta":0.03};
+</script>
+<script>
+window.X72_RESULTS = {"engine":"6X72-1.2 FCV2","rating":{"rpm":89.0,"power_MW":23.52,"mip_bar":21.0},"geometry_m":{"bore":0.72,"stroke":3.086,"r":1.543,"conrod_L":3.086,"journal_d":0.88,"spacing":1.292,"flywheel_d":4.012,"flywheel_dx":2.233},"real_inputs":{"m_osc_kg":9798.0,"m_rot_kg":8479.0,"phases_deg":{"1":0.0,"2":240.0,"3":120.0,"4":180.0,"5":60.0,"6":300.0},"flywheel_masses_kg":{"light":1420.0,"medium":12780.0,"heavy":18585.0},"excitation_file":"rt_602a.tan (X72-1.2, R1, LLT LowTV, 2026-04-01)","mip_support_bar":[1.275,24.856]},"assumptions":{"J_crank":"m_rot * r^2, lumped rotating mass at crank radius (estimate)","J_flywheel":"0.5*m*R^2 uniform-disc bound; rim distribution not published (estimate)","stiffness":"G*Jp/L per journal segment; crank-web flexibility not published (estimate)","damping":"modal zeta=3% on elastic modes (assumption)","boundary":"free-free engine chain; no propeller/shaft/governor in baseline","conrod_L":"X72 MIM 2018-11; X72-1.2 component table not published"},"source_notes":["https://wingd.com/products-solutions/engines/x72-12","https://wingd.com/media/ebvbqd1i/x72-12.pdf (Forces + Moments, EnDyn v43.1, 26 Nov 2026)","https://wingd.com/media/f40f0vd5/excitations.zip (Excitations Files, 07 Dec 2026)","Marine Installation Manual X72-1.2 Issue 2026-02, 212 pp","Marine Installation Manual X72 Issue 2018-11, Table 3-2","Alignment Instruction DAAD040460 Rev C 01.04.2025, Table 2-1"],"chain_baseline":{"J_nodes_kgm2":[20187.218671,20187.218671,20187.218671,20187.218671,20187.218671,20187.218671,25713.590039999992],"J_total_kgm2":146836.90206599998,"k_cyl_Nm_rad":3645508005.742814,"k_fw_Nm_rad":2109268402.785363,"natural_freq_hz":[28.213838701680253,52.441493535605545,76.04079485986816,99.46752537667987,118.65847797434783,131.0161022659852],"mode_shapes":[[-0.0034660475407115384,-0.0031452093923011485,0.003053728822963283,-0.0026303244969125795,-0.00189681819718094,-0.0009891426861017676],[-0.0028628812786994397,-0.001254269014636667,-0.0008064011856942438,0.0030588613931578964,0.003941683649904645,0.0027226735055824154],[-0.001761512560092338,0.001390754041922102,-0.003647182851267808,0.0021319696479168955,-0.0023525150985640115,-0.0037825030022584426],[-0.0003536030529130926,0.0031996378640922526,-0.00187766648861686,-0.0034062054782241793,-0.0014055540096397292,0.003906385801356109],[0.0011158409338589712,0.003084858210652108,0.0022653536064078036,-0.0015770249156888607,0.0038677730397421216,-0.003063668206993875],[0.0023911047782150877,0.0011154220869080782,0.003544805931249862,0.003663137033043401,-0.0027640999296251476,0.0014628731863613501],[0.0038760161966035966,-0.0034474372991692916,-0.001988322661709577,-0.0009738232636736238,0.0004785300841600419,-0.0002014660630319768]],"node_labels":["cyl6","cyl5","cyl4","cyl3","cyl2","cyl1","flywheel"]},"validation":{"mean_torque_expected_MNm":2.5235893897896933,"mean_torque_excitation_MNm":2.519687521121891,"mean_torque_error_pct":-0.15461582948433755,"mode_mass_norm_max_error":1.3322676295501878e-15,"rigid_mode_orthogonality_max":3.694822225952521e-13,"modal_residual_max_Nm":3.637978807091713e-12,"modal_residual_by_order_Nm":{"3":3.637978807091713e-12,"6":2.2737367544323206e-13,"12":1.0048591735576161e-14,"18":3.972054645195637e-15,"24":1.831026719408895e-15},"net_torque_nonmultiple6_max_MNm":2.09567789307268e-15,"tuning_comparison":{"0":{"rt_602a_MNm":2.519687521121891,"rt_603a_MNm":2.519744709108638,"difference_pct":0.0022696459885281515},"6":{"rt_602a_MNm":1.924103049880022,"rt_603a_MNm":1.9589055779796711,"difference_pct":1.808766328904226},"12":{"rt_602a_MNm":0.15479608401303288,"rt_603a_MNm":0.16614136411092903,"difference_pct":7.329177718049344},"18":{"rt_602a_MNm":0.031185793414295355,"rt_603a_MNm":0.03403563196076495,"difference_pct":9.138258913634852},"24":{"rt_602a_MNm":0.019022163534511166,"rt_603a_MNm":0.0192878457852193,"difference_pct":1.3966983841039828}},"check_note":"order-0 torque times 6 cylinders should equal P/omega"},"gas_harmonics":{"0":{"per_cyl_MNm":0.4199479201869819,"total_MNm":2.519687521121891,"phase_total_deg":0.0},"1":{"per_cyl_MNm":1.0682858121255883,"total_MNm":4.744142022008849e-16,"phase_total_deg":150.81412210948102},"2":{"per_cyl_MNm":1.1118639586278836,"total_MNm":1.0618856266318621e-15,"phase_total_deg":123.3817081200639},"3":{"per_cyl_MNm":0.8875451856312775,"total_MNm":3.260788112045962e-16,"phase_total_deg":-172.09455991125418},"4":{"per_cyl_MNm":0.6638418647108313,"total_MNm":1.3905924470483678e-15,"phase_total_deg":-108.90231309436852},"5":{"per_cyl_MNm":0.46975387927561174,"total_MNm":8.742462235864814e-16,"phase_total_deg":93.28518127938061},"6":{"per_cyl_MNm":0.3206838416466703,"total_MNm":1.924103049880022,"phase_total_deg":115.09146571354387},"7":{"per_cyl_MNm":0.23009094357311113,"total_MNm":0.0,"phase_total_deg":180.0},"8":{"per_cyl_MNm":0.15150286213256103,"total_MNm":5.22510141195987e-16,"phase_total_deg":159.80520942868827},"9":{"per_cyl_MNm":0.09609320838092685,"total_MNm":2.354794397975942e-16,"phase_total_deg":39.62770777633712},"10":{"per_cyl_MNm":0.0675834193355208,"total_MNm":2.8601130381880386e-16,"phase_total_deg":139.7061295876976},"11":{"per_cyl_MNm":0.04149519247239358,"total_MNm":1.7481925262053367e-16,"phase_total_deg":126.03051575548685},"12":{"per_cyl_MNm":0.025799347335505478,"total_MNm":0.15479608401303288,"phase_total_deg":146.9126609504347},"13":{"per_cyl_MNm":0.018392753755449198,"total_MNm":5.84741493295628e-17,"phase_total_deg":44.72670634019735},"14":{"per_cyl_MNm":0.011492772272587234,"total_MNm":4.684680503409431e-17,"phase_total_deg":61.30083964192032},"15":{"per_cyl_MNm":0.0077717671411909614,"total_MNm":4.0945222232155655e-17,"phase_total_deg":101.49433322111153},"16":{"per_cyl_MNm":0.0064869601148009135,"total_MNm":4.474506154941991e-17,"phase_total_deg":-0.3163126530168462},"17":{"per_cyl_MNm":0.00589296636477818,"total_MNm":1.7857568654344498e-17,"phase_total_deg":79.42432347166431},"18":{"per_cyl_MNm":0.005197632235715893,"total_MNm":0.031185793414295355,"phase_total_deg":-114.79089229895428},"19":{"per_cyl_MNm":0.004829835384447361,"total_MNm":3.0013922456668286e-17,"phase_total_deg":-37.60978346041859},"20":{"per_cyl_MNm":0.004951807316599167,"total_MNm":4.191184408261064e-17,"phase_total_deg":72.05753969280772},"21":{"per_cyl_MNm":0.004524052259741825,"total_MNm":1.1634768850043172e-17,"phase_total_deg":0.15620339509744072},"22":{"per_cyl_MNm":0.003917374280637509,"total_MNm":5.920609848314832e-17,"phase_total_deg":-3.578072518932576},"23":{"per_cyl_MNm":0.003900337932908061,"total_MNm":2.1913777907019692e-17,"phase_total_deg":-53.35740619124886},"24":{"per_cyl_MNm":0.003170360589085194,"total_MNm":0.019022163534511166,"phase_total_deg":-76.25372188592551}},"inertia_harmonics_per_cyl_MNm":{"1":0.2712994306699592,"2":1.0183791069939025,"3":0.8430970708603024,"4":0.14473279846921372,"5":0.051284252605947975,"6":0.015587021665019563,"7":0.0038868589110931605,"8":0.001492129004732199,"9":0.0002997836243429316,"10":0.00013391131012607091,"11":2.305465915427188e-05,"12":1.153726707738703e-05,"13":1.7629840660486704e-06,"14":9.683668563574858e-07,"15":1.3100759202485966e-07,"16":7.837436267625083e-08,"17":8.516075026927573e-09,"18":5.292991206293132e-09,"19":1.1948519179842276e-09,"20":1.9570626779972806e-09,"21":1.691823264240045e-09,"22":4.4477792559197563e-10,"23":1.877019419216663e-09,"24":9.99747169728863e-10},"response_rated":[{"order":1,"freq_hz":1.4833333333333334,"max_node_mrad":0.2352160467681598,"max_spring_MNm":0.8426878887190481,"net_torque_MNm":2.0987070604832783e-16,"node_rad":[0.00016499470644499992,0.00012089966198375452,0.00023519642274120583,0.0002352160467681598,0.00012072098052605602,0.00016508137151327612,0.00016527778640520948]},{"order":2,"freq_hz":2.966666666666667,"max_node_mrad":1.2020551977442027,"max_spring_MNm":2.1447352714483228,"net_torque_MNm":2.09567789307268e-15,"node_rad":[0.0012020551977442026,0.0007243613784500296,0.00019790272745623646,0.0001950835350406246,0.00039327304202975763,0.0008460621261329908,0.0008495799707615668]},{"order":3,"freq_hz":4.45,"max_node_mrad":2.5622175433557253,"max_spring_MNm":5.270141934014298,"net_torque_MNm":6.111804395914077e-16,"node_rad":[0.0025622175433557257,0.002077540700944109,0.0011102834438567867,0.00033537784864956125,0.0013059760495412133,0.0017973350560711533,0.0018146095594561732]},{"order":4,"freq_hz":5.933333333333334,"max_node_mrad":0.46772620009431704,"max_spring_MNm":0.8298724474958574,"net_torque_MNm":1.5248296430136234e-15,"node_rad":[0.00046772620009431705,0.0002824602238385022,8.105505778967863e-05,7.476981346329277e-05,0.0001533715088175776,0.00032825394551554593,0.0003339646667232986]},{"order":5,"freq_hz":7.416666666666667,"max_node_mrad":0.12083190016865898,"max_spring_MNm":0.4305648798759292,"net_torque_MNm":7.589350460565939e-16,"node_rad":[8.132135270512042e-05,6.209314192839994e-05,0.00012083190016865898,0.00011993620576080223,6.137165722624445e-05,8.527273599688959e-05,8.753128072471013e-05]},{"order":6,"freq_hz":8.9,"max_node_mrad":0.25933054454644044,"max_spring_MNm":0.34299103434960587,"net_torque_MNm":1.8398339120745446,"node_rad":[0.0001537011535720758,0.00013631450557211313,0.00010184197914092713,5.088032393621084e-05,1.569926820336309e-05,9.67222319834749e-05,0.00025933054454644044]},{"order":7,"freq_hz":10.383333333333333,"max_node_mrad":0.06832473709248928,"max_spring_MNm":0.24311951006930163,"net_torque_MNm":0.0,"node_rad":[4.4583149741138614e-05,3.5932923631570384e-05,6.832473709248929e-05,6.762707469562537e-05,3.442805736184929e-05,4.831070845752572e-05,5.0998050270056755e-05]},{"order":8,"freq_hz":11.866666666666667,"max_node_mrad":0.0998368293177148,"max_spring_MNm":0.17072803637106818,"net_torque_MNm":5.40775484872925e-16,"node_rad":[9.983682931771481e-05,6.288480208789528e-05,1.9807236824698275e-05,1.485214952912325e-05,3.1945887593567485e-05,7.01167879182263e-05,7.518357625088826e-05]},{"order":9,"freq_hz":13.35,"max_node_mrad":0.17498619102251306,"max_spring_MNm":0.3433793832165786,"net_torque_MNm":2.0385669960701343e-16,"node_rad":[0.00017498619102251307,0.00014188736798830792,7.697835760763431e-05,1.7224964454797915e-05,8.44468711684056e-05,0.00012210142162717821,0.00013354075751502366]},{"order":10,"freq_hz":14.833333333333334,"max_node_mrad":0.049254126263857445,"max_spring_MNm":0.08357718434756436,"net_torque_MNm":2.943842020488797e-16,"node_rad":[4.925412626385744e-05,3.12947812176862e-05,1.1281432859469645e-05,7.000937574960741e-06,1.594713755207589e-05,3.4269554559487124e-05,3.8336691803084525e-05]},{"order":11,"freq_hz":16.316666666666666,"max_node_mrad":0.013335951874135544,"max_spring_MNm":0.046245671198202935,"net_torque_MNm":1.7613228464193825e-16,"node_rad":[6.9984686080259265e-06,7.114469329754396e-06,1.3335951874135543e-05,1.272576083688501e-05,6.374974910682341e-06,9.735169642048175e-06,1.114787680544935e-05]},{"order":12,"freq_hz":17.8,"max_node_mrad":0.03081562894468689,"max_spring_MNm":0.03699003473693095,"net_torque_MNm":0.15483387833378068,"node_rad":[2.0337751088908454e-05,1.769291984842845e-05,1.2586277239308778e-05,5.371798801119807e-06,3.4591442402817147e-06,1.3281622318392853e-05,3.0815628944686895e-05]},{"order":13,"freq_hz":19.283333333333335,"max_node_mrad":0.006324082880708296,"max_spring_MNm":0.022031148508258935,"net_torque_MNm":5.408244304751317e-17,"node_rad":[2.8769788514107036e-06,3.7745099845658017e-06,6.3240828807082965e-06,5.9048674170707305e-06,2.9853994427663075e-06,4.7220607197333565e-06,5.759167780369771e-06]},{"order":14,"freq_hz":20.766666666666666,"max_node_mrad":0.012265950661259253,"max_spring_MNm":0.019201477645030753,"net_torque_MNm":4.7642822447962297e-17,"node_rad":[1.2265950661259251e-05,8.630434178317096e-06,3.7161371006690724e-06,1.4770979759272942e-06,3.7900648595900623e-06,8.571845135263513e-06,1.0808714697415584e-05]},{"order":15,"freq_hz":22.25,"max_node_mrad":0.02737448088035831,"max_spring_MNm":0.047766860740973825,"net_torque_MNm":4.0594957511478806e-17,"node_rad":[2.7374480880358305e-05,2.229408260618194e-05,1.2683155066610149e-05,5.050404575261088e-07,1.1355120194387497e-05,1.8937273491957205e-05,2.484697314033524e-05]},{"order":16,"freq_hz":23.733333333333334,"max_node_mrad":0.010341839780665815,"max_spring_MNm":0.016515991547335154,"net_torque_MNm":4.5474735088646414e-17,"node_rad":[1.0341839780665815e-05,7.4502106377198406e-06,3.842499158221712e-06,1.1848251214650387e-06,3.346169623718507e-06,7.095269483750303e-06,9.73072892684181e-06]},{"order":17,"freq_hz":25.216666666666665,"max_node_mrad":0.004089313254844136,"max_spring_MNm":0.009917806660455605,"net_torque_MNm":1.914804967912214e-17,"node_rad":[8.892414130045182e-07,2.357474427780397e-06,3.1141032710868053e-06,2.2515296151801274e-06,1.025534584839831e-06,2.843522659132361e-06,4.089313254844137e-06]},{"order":18,"freq_hz":26.7,"max_node_mrad":0.027642308320075092,"max_spring_MNm":0.036066394967464416,"net_torque_MNm":0.03118582119437647,"node_rad":[2.3156947870098854e-05,1.9332842413520588e-05,1.2280595998227416e-05,3.1111153028066167e-06,6.811982850921845e-06,1.586164816288399e-05,2.7642308320075092e-05]},{"order":19,"freq_hz":28.183333333333334,"max_node_mrad":0.009151665612912632,"max_spring_MNm":0.014940558308186727,"net_torque_MNm":3.0396722590136785e-17,"node_rad":[9.15166561291263e-06,7.708175815819261e-06,4.060509421531099e-06,1.639010538346606e-06,3.615555802588623e-06,5.6461345217071524e-06,9.13709794441735e-06]},{"order":20,"freq_hz":29.666666666666668,"max_node_mrad":0.019705143466833514,"max_spring_MNm":0.028046469912380998,"net_torque_MNm":4.328707523713916e-17,"node_rad":[1.623201775015979e-05,1.4468725423476662e-05,9.26952962784304e-06,1.5763514395345845e-06,5.065914427358862e-06,1.1376072400562e-05,1.9705143466833515e-05]},{"order":21,"freq_hz":31.15,"max_node_mrad":0.029804386248374712,"max_spring_MNm":0.03740943705545565,"net_torque_MNm":1.1636913654911042e-17,"node_rad":[2.301629414277764e-05,1.9308873777977157e-05,1.2687621506673197e-05,4.624518664897877e-06,5.752439144615504e-06,1.592503431821562e-05,2.9804386248374713e-05]},{"order":22,"freq_hz":32.63333333333333,"max_node_mrad":0.005845908255929698,"max_spring_MNm":0.009619845848855444,"net_torque_MNm":5.944403245198588e-17,"node_rad":[4.238846987505335e-06,4.007526705103119e-06,3.1162535951511594e-06,4.97424058672223e-07,1.5939695112566937e-06,2.8600193585121715e-06,5.8459082559296985e-06]},{"order":23,"freq_hz":34.11666666666667,"max_node_mrad":0.002551075365597995,"max_spring_MNm":0.006838824997121989,"net_torque_MNm":2.223733144830685e-17,"node_rad":[2.551075365597995e-06,9.480668407353475e-07,9.429604107768057e-07,1.5470032964397324e-06,1.0337648195192398e-06,3.7472049284389855e-07,8.648014712960477e-07]},{"order":24,"freq_hz":35.6,"max_node_mrad":0.003513581952743617,"max_spring_MNm":0.005902689638436728,"net_torque_MNm":0.01902216435931093,"node_rad":[3.5135819527436173e-06,2.693147247392302e-06,1.2811049720152707e-06,3.6219038968231624e-07,1.719054428635765e-06,2.467349357102995e-06,2.338747341235809e-06]}],"response_rated_gas_only":[{"order":1,"freq_hz":1.4833333333333334,"max_node_mrad":0.29846895680231084,"max_spring_MNm":1.0692985385636655,"net_torque_MNm":4.546163647846932e-16,"node_rad":[0.0002093641083896019,0.0001534112850115627,0.0002984440555979344,0.0002984689568023109,0.0001531845535916109,0.00020947407891616656,0.00020972331254074815]},{"order":2,"freq_hz":2.966666666666667,"max_node_mrad":0.6275142978281916,"max_spring_MNm":1.119625829509243,"net_torque_MNm":1.0136586726204585e-15,"node_rad":[0.0006275142978281915,0.00037814163827496616,0.00010331205363200894,0.00010184033789678722,0.00020530210034213082,0.00044167362862844965,0.0004435100649303034]},{"order":3,"freq_hz":4.45,"max_node_mrad":1.3171425637311895,"max_spring_MNm":2.7091877019558432,"net_torque_MNm":3.134578470568233e-16,"node_rad":[0.0013171425637311896,0.001067987881120173,0.0005707562129148961,0.00017240551667224488,0.0006713546422023801,0.000923944381606644,0.0009328245735851629]},{"order":4,"freq_hz":5.933333333333334,"max_node_mrad":0.38548217307003246,"max_spring_MNm":0.6839493583364401,"net_torque_MNm":1.2073705736950237e-15,"node_rad":[0.00038548217307003246,0.00023279299057687446,6.680250071255737e-05,6.162244100941753e-05,0.00012640297356467843,0.0002705344370501987,0.0002752409966154267]},{"order":5,"freq_hz":7.416666666666667,"max_node_mrad":0.13445807870810753,"max_spring_MNm":0.47911955722368615,"net_torque_MNm":8.735998428778045e-16,"node_rad":[9.049193820019861e-05,6.909536763875219e-05,0.00013445807870810753,0.00013346137710015538,6.829252131477884e-05,9.488891784637656e-05,9.740215801188906e-05]},{"order":6,"freq_hz":8.9,"max_node_mrad":0.2712085522579692,"max_spring_MNm":0.3587009082409178,"net_torque_MNm":1.9241030498800218,"node_rad":[0.00016074106277595685,0.00014255806146025815,0.00010650660441948413,5.321077398457051e-05,1.6418335172936797e-05,0.00010115235963922524,0.00027120855225796917]},{"order":7,"freq_hz":10.383333333333333,"max_node_mrad":0.06733169552775194,"max_spring_MNm":0.23958597611116023,"net_torque_MNm":6.507814330688532e-17,"node_rad":[4.3935171824737244e-05,3.541066934670752e-05,6.733169552775194e-05,6.664417305659754e-05,3.3927675019986795e-05,4.760855366613167e-05,5.0256837265897294e-05]},{"order":8,"freq_hz":11.866666666666667,"max_node_mrad":0.09905221487155948,"max_spring_MNm":0.1693862901976778,"net_torque_MNm":5.477786245965023e-16,"node_rad":[9.90522148715595e-05,6.239059244102476e-05,1.9651572384458284e-05,1.4735426961342931e-05,3.169482588545373e-05,6.956574232618758e-05,7.459271093151459e-05]},{"order":9,"freq_hz":13.35,"max_node_mrad":0.17540731424822312,"max_spring_MNm":0.34420576290207,"net_torque_MNm":2.2176755962032142e-16,"node_rad":[0.00017540731424822313,0.00014222883531064684,7.716361436461703e-05,1.7266418197813636e-05,8.465010171236884e-05,0.00012239527192610156,0.00013386213781503407]},{"order":10,"freq_hz":14.833333333333334,"max_node_mrad":0.04932294996302432,"max_spring_MNm":0.08369396828891251,"net_torque_MNm":2.8976221440447085e-16,"node_rad":[4.932294996302432e-05,3.1338509992743156e-05,1.129719661370075e-05,7.010720114173072e-06,1.5969420781537264e-05,3.4317440040207055e-05,3.839026036969707e-05]},{"order":11,"freq_hz":16.316666666666666,"max_node_mrad":0.013331645637475601,"max_spring_MNm":0.04623073827053815,"net_torque_MNm":1.7048113679425997e-16,"node_rad":[6.996208772180109e-06,7.1121720367727575e-06,1.3331645637475603e-05,1.2721651633555647e-05,6.3729164036536925e-06,9.73202611357724e-06,1.1144277107712492e-05]},{"order":12,"freq_hz":17.8,"max_node_mrad":0.030808106974838215,"max_spring_MNm":0.03698100561970955,"net_torque_MNm":0.15479608401303288,"node_rad":[2.0332786726481996e-05,1.7688601078564178e-05,1.2583204980161606e-05,5.370487566853334e-06,3.458299877224115e-06,1.327838032833645e-05,3.0808106974838215e-05]},{"order":13,"freq_hz":19.283333333333335,"max_node_mrad":0.00632429549051366,"max_spring_MNm":0.022031889175053564,"net_torque_MNm":5.312570234858953e-17,"node_rad":[2.8770755727733363e-06,3.7746368800933115e-06,6.324295490513659e-06,5.90506593324073e-06,2.9854998091287398e-06,4.722219471038402e-06,5.7593613982530174e-06]},{"order":14,"freq_hz":20.766666666666666,"max_node_mrad":0.012265938581230538,"max_spring_MNm":0.01920145873460076,"net_torque_MNm":4.9537343663197805e-17,"node_rad":[1.226593858123054e-05,8.630425678699289e-06,3.7161334408595627e-06,1.4770965212185273e-06,3.7900611269733588e-06,8.571836693346681e-06,1.0808704052534687e-05]},{"order":15,"freq_hz":22.25,"max_node_mrad":0.027374570717850065,"max_spring_MNm":0.047767017502118536,"net_torque_MNm":4.067383956680332e-17,"node_rad":[2.7374570717850064e-05,2.2294155770837412e-05,1.2683196690151571e-05,5.050421149664139e-07,1.1355157459587932e-05,1.8937335640246287e-05,2.484705468305945e-05]},{"order":16,"freq_hz":23.733333333333334,"max_node_mrad":0.010341906904889018,"max_spring_MNm":0.016516098745196134,"net_torque_MNm":4.548382912635129e-17,"node_rad":[1.0341906904889017e-05,7.450258993680907e-06,3.8425240981527726e-06,1.18483281163116e-06,3.346191342198146e-06,7.095315535948232e-06,9.730792084619757e-06]},{"order":17,"freq_hz":25.216666666666665,"max_node_mrad":0.0040893087276231465,"max_spring_MNm":0.009917795680591823,"net_torque_MNm":1.8240981371610887e-17,"node_rad":[8.892404285379023e-07,2.3574718178537305e-06,3.1140998235070245e-06,2.2515271225434664e-06,1.025533449484966e-06,2.843519511108557e-06,4.089308727623147e-06]},{"order":18,"freq_hz":26.7,"max_node_mrad":0.027642283696527013,"max_spring_MNm":0.03606636283980705,"net_torque_MNm":0.03118579341429535,"node_rad":[2.315692724207414e-05,1.933282519197855e-05,1.2280585058770315e-05,3.1111125314498854e-06,6.811976782861779e-06,1.5861634033454146e-05,2.7642283696527012e-05]},{"order":19,"freq_hz":28.183333333333334,"max_node_mrad":0.009151667185340467,"max_spring_MNm":0.014940560875254924,"net_torque_MNm":3.004431466098855e-17,"node_rad":[9.151667185340467e-06,7.708177140228472e-06,4.060510119202793e-06,1.6390108199593648e-06,3.6155564238089374e-06,5.646135491818984e-06,9.137099514342188e-06]},{"order":20,"freq_hz":29.666666666666668,"max_node_mrad":0.019705148417565748,"max_spring_MNm":0.028046476958793164,"net_torque_MNm":4.328707523713916e-17,"node_rad":[1.623202182830181e-05,1.4468729058608045e-05,9.269531956725304e-06,1.5763518355780792e-06,5.065915700122283e-06,1.1376075258693355e-05,1.970514841756575e-05]},{"order":21,"freq_hz":31.15,"max_node_mrad":0.02980439479829668,"max_spring_MNm":0.03740944778702264,"net_torque_MNm":1.163336094123224e-17,"node_rad":[2.3016300745413814e-05,1.9308879317073404e-05,1.2687625146344649e-05,4.624519991523877e-06,5.752440794805694e-06,1.5925038886596912e-05,2.9804394798296676e-05]},{"order":22,"freq_hz":32.63333333333333,"max_node_mrad":0.005845907594620391,"max_spring_MNm":0.009619844760625298,"net_torque_MNm":5.890480189913941e-17,"node_rad":[4.238846507992342e-06,4.007526251757873e-06,3.116253242629803e-06,4.974240024018977e-07,1.593969330941364e-06,2.8600190349769165e-06,5.845907594620391e-06]},{"order":23,"freq_hz":34.11666666666667,"max_node_mrad":0.0025510742814037384,"max_spring_MNm":0.006838822090655606,"net_torque_MNm":2.2033260010473468e-17,"node_rad":[2.5510742814037385e-06,9.480664378116876e-07,9.429600100233524e-07,1.5470026389710773e-06,1.0337643801743674e-06,3.747203335895663e-07,8.648011037597537e-07]},{"order":24,"freq_hz":35.6,"max_node_mrad":0.0035135818003949413,"max_spring_MNm":0.005902689382496502,"net_torque_MNm":0.019022163534511166,"node_rad":[3.5135818003949407e-06,2.6931471306176198e-06,1.2811049164666456e-06,3.6219037397776546e-07,1.719054354097681e-06,2.467349250118894e-06,2.338747239827883e-06]}],"speed_ripple":{"speed_pp_rad_s":0.44878756508223416,"speed_pp_pct":4.815287149281792,"speed_rms_pct":1.7015017992571504,"j_total_kgm2":146836.90206599998,"net_by_order_MNm":{"1":2.098707060483278e-16,"2":2.09567789307268e-15,"3":6.111804395914077e-16,"4":1.5248296430136236e-15,"5":7.589350460565939e-16,"6":1.8398339120745446,"7":0.0,"8":5.40775484872925e-16,"9":2.0385669960701343e-16,"10":2.943842020488797e-16,"11":1.7613228464193823e-16,"12":0.15483387833378068,"13":5.4082443047513176e-17,"14":4.76428224479623e-17,"15":4.0594957511478806e-17,"16":4.5474735088646414e-17,"17":1.914804967912214e-17,"18":0.03118582119437647,"19":3.0396722590136785e-17,"20":4.3287075237139156e-17,"21":1.1636913654911042e-17,"22":5.944403245198588e-17,"23":2.223733144830685e-17,"24":0.01902216435931093}},"sweep":[{"rpm":63.0,"max_spring_MNm":3.955788818815485,"max_spring_order":3,"max_node_mrad":1.9179406082409047,"max_node_order":3},{"rpm":64.0,"max_spring_MNm":3.9976270471460955,"max_spring_order":3,"max_node_mrad":1.9383959173740428,"max_node_order":3},{"rpm":65.0,"max_spring_MNm":4.040151839130303,"max_spring_order":3,"max_node_mrad":1.9591904937691353,"max_node_order":3},{"rpm":66.0,"max_spring_MNm":4.083364409144936,"max_spring_order":3,"max_node_mrad":1.9803251056878688,"max_node_order":3},{"rpm":67.0,"max_spring_MNm":4.127265988675728,"max_spring_order":3,"max_node_mrad":2.0018005328943085,"max_node_order":3},{"rpm":68.0,"max_spring_MNm":4.171857826500155,"max_spring_order":3,"max_node_mrad":2.0236175667630825,"max_node_order":3},{"rpm":69.0,"max_spring_MNm":4.217141188874725,"max_spring_order":3,"max_node_mrad":2.0457770103901045,"max_node_order":3},{"rpm":70.0,"max_spring_MNm":4.2631173597263565,"max_spring_order":3,"max_node_mrad":2.0682796787056414,"max_node_order":3},{"rpm":71.0,"max_spring_MNm":4.309787640847422,"max_spring_order":3,"max_node_mrad":2.0911263985895547,"max_node_order":3},{"rpm":72.0,"max_spring_MNm":4.357153352094176,"max_spring_order":3,"max_node_mrad":2.114318008988564,"max_node_order":3},{"rpm":73.0,"max_spring_MNm":4.405215831588208,"max_spring_order":3,"max_node_mrad":2.1378553610353714,"max_node_order":3},{"rpm":74.0,"max_spring_MNm":4.4539764359206355,"max_spring_order":3,"max_node_mrad":2.1617393181695173,"max_node_order":3},{"rpm":75.0,"max_spring_MNm":4.503436540358774,"max_spring_order":3,"max_node_mrad":2.1859707562598354,"max_node_order":3},{"rpm":76.0,"max_spring_MNm":4.553597539055052,"max_spring_order":3,"max_node_mrad":2.210550563728406,"max_node_order":3},{"rpm":77.0,"max_spring_MNm":4.604460845257879,"max_spring_order":3,"max_node_mrad":2.235479641675886,"max_node_order":3},{"rpm":78.0,"max_spring_MNm":4.656027891524353,"max_spring_order":3,"max_node_mrad":2.260758904008129,"max_node_order":3},{"rpm":79.0,"max_spring_MNm":4.708300129934578,"max_spring_order":3,"max_node_mrad":2.286389277564028,"max_node_order":3},{"rpm":80.0,"max_spring_MNm":4.761279032307404,"max_spring_order":3,"max_node_mrad":2.3123717022444823,"max_node_order":3},{"rpm":81.0,"max_spring_MNm":4.814966090417519,"max_spring_order":3,"max_node_mrad":2.3387071311424377,"max_node_order":3},{"rpm":82.0,"max_spring_MNm":4.869362816213688,"max_spring_order":3,"max_node_mrad":2.3653965306739555,"max_node_order":3},{"rpm":83.0,"max_spring_MNm":4.924470742038091,"max_spring_order":3,"max_node_mrad":2.3924408807102284,"max_node_order":3},{"rpm":84.0,"max_spring_MNm":4.980291420846642,"max_spring_order":3,"max_node_mrad":2.419841174710557,"max_node_order":3},{"rpm":85.0,"max_spring_MNm":5.036826426430217,"max_spring_order":3,"max_node_mrad":2.4475984198562104,"max_node_order":3},{"rpm":86.0,"max_spring_MNm":5.094077353636727,"max_spring_order":3,"max_node_mrad":2.475713637185162,"max_node_order":3},{"rpm":87.0,"max_spring_MNm":5.152045818593997,"max_spring_order":3,"max_node_mrad":2.504187861727696,"max_node_order":3},{"rpm":88.0,"max_spring_MNm":5.210733458933407,"max_spring_order":3,"max_node_mrad":2.533022142642852,"max_node_order":3},{"rpm":89.0,"max_spring_MNm":5.270141934014298,"max_spring_order":3,"max_node_mrad":2.5622175433557253,"max_node_order":3}],"critical_speeds":[{"order":24,"mode":1,"mode_hz":28.213838701680253,"rpm":70.53459675420063}],"sensitivity":[{"flywheel":"light","stiffness_factor":0.3,"j_total_kgm2":123980.37758599999,"mode1_hz":18.743545053513788,"mode2_hz":36.271728035048945,"mode3_hz":51.46496869498284},{"flywheel":"light","stiffness_factor":0.5,"j_total_kgm2":123980.37758599999,"mode1_hz":24.1978126137158,"mode2_hz":46.82659953930309,"mode3_hz":66.44098888958489},{"flywheel":"light","stiffness_factor":0.75,"j_total_kgm2":123980.37758599999,"mode1_hz":29.636146897543107,"mode2_hz":57.350637630469194,"mode3_hz":81.37326039270462},{"flywheel":"light","stiffness_factor":1.0,"j_total_kgm2":123980.37758599999,"mode1_hz":34.22087477807964,"mode2_hz":66.22281214829616,"mode3_hz":93.96174758513108},{"flywheel":"medium","stiffness_factor":0.3,"j_total_kgm2":146836.90206599998,"mode1_hz":15.453355890722525,"mode2_hz":28.723388958712494,"mode3_hz":41.64925863537268},{"flywheel":"medium","stiffness_factor":0.5,"j_total_kgm2":146836.90206599998,"mode1_hz":19.95019666926157,"mode2_hz":37.08173569457717,"mode3_hz":53.76896169222795},{"flywheel":"medium","stiffness_factor":0.75,"j_total_kgm2":146836.90206599998,"mode1_hz":24.433901053931674,"mode2_hz":45.41566561423183,"mode3_hz":65.853260072607},{"flywheel":"medium","stiffness_factor":1.0,"j_total_kgm2":146836.90206599998,"mode1_hz":28.213838701680253,"mode2_hz":52.441493535605545,"mode3_hz":76.04079485986816},{"flywheel":"heavy","stiffness_factor":0.3,"j_total_kgm2":158516.66655599998,"mode1_hz":14.281229462246417,"mode2_hz":27.301243593278915,"mode3_hz":41.038397062874644},{"flywheel":"heavy","stiffness_factor":0.5,"j_total_kgm2":158516.66655599998,"mode1_hz":18.436987956882337,"mode2_hz":35.24575392250705,"mode3_hz":52.980342793186956},{"flywheel":"heavy","stiffness_factor":0.75,"j_total_kgm2":158516.66655599998,"mode1_hz":22.580606444100173,"mode2_hz":43.16705635492051,"mode3_hz":64.88740312052406},{"flywheel":"heavy","stiffness_factor":1.0,"j_total_kgm2":158516.66655599998,"mode1_hz":26.07383841793242,"mode2_hz":49.84502321327418,"mode3_hz":74.92551931730067}]};
+</script>
+<script>
+(() => {
+  'use strict';
+  const UI = window.X72_UI;
+  const RES = window.X72_RESULTS;
+  const $ = (id) => document.getElementById(id);
+  if (!UI || !RES) {
+    document.body.innerHTML = '<main style="padding:24px;color:#f0785e">Dataset mancante: eseguire build_dashboard.py.</main>';
+    return;
+  }
+
+  const deg2rad = (d) => d * Math.PI / 180;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const hypot = Math.hypot;
+
+  const gasRe = new Float64Array(25), gasIm = new Float64Array(25);
+  const inertiaRe = new Float64Array(25), inertiaIm = new Float64Array(25);
+  for (let nu = 0; nu <= 24; nu++) {
+    const g = UI.gas_nm[String(nu)] || [0, 0];
+    const i = UI.inertia_89_nm[String(nu)] || [0, 0];
+    gasRe[nu] = g[0]; gasIm[nu] = g[1];
+    inertiaRe[nu] = i[0]; inertiaIm[nu] = i[1];
+  }
+  const phases = UI.phases_node_deg.map(deg2rad);
+  const NODE_LABELS = UI.node_labels.slice();
+  const FW_LABELS = { light: 'light', medium: 'medium', heavy: 'heavy' };
+  const st = { rpm: 89, fw: 'medium', stiff: 1, chart: 'elastic', mode: 0 };
+  let chain = null;
+  let calc = null;
+
+  function findChain() {
+    let best = null, bestErr = Infinity;
+    for (const c of UI.chains) {
+      if (c.flywheel !== st.fw) continue;
+      const err = Math.abs(c.stiffness_factor - st.stiff);
+      if (err < bestErr) { bestErr = err; best = c; }
+    }
+    return best;
+  }
+
+  function solveOrder(nu, useInertia, omega, scaleI, zeta, ch) {
+    const cRe = gasRe[nu] + (useInertia ? inertiaRe[nu] * scaleI : 0);
+    const cIm = gasIm[nu] + (useInertia ? inertiaIm[nu] * scaleI : 0);
+    const FRe = new Float64Array(7), FIm = new Float64Array(7);
+    for (let i = 0; i < 6; i++) {
+      const a = nu * phases[i];
+      const ca = Math.cos(a), sa = Math.sin(a);
+      FRe[i] = cRe * ca - cIm * sa;
+      FIm[i] = cRe * sa + cIm * ca;
+    }
+    const phi = ch.Phi, wn2 = ch.wn2, ks = ch.ks;
+    const we = nu * omega;
+    const qRe = new Float64Array(6), qIm = new Float64Array(6);
+    for (let j = 0; j < 6; j++) {
+      let mfRe = 0, mfIm = 0;
+      for (let i = 0; i < 7; i++) {
+        const p = phi[i][j];
+        mfRe += p * FRe[i]; mfIm += p * FIm[i];
+      }
+      const denRe = wn2[j] - we * we;
+      const denIm = 2 * zeta * Math.sqrt(wn2[j]) * we;
+      const d2 = denRe * denRe + denIm * denIm;
+      qRe[j] = (mfRe * denRe + mfIm * denIm) / d2;
+      qIm[j] = (mfIm * denRe - mfRe * denIm) / d2;
+    }
+    const thRe = new Float64Array(7), thIm = new Float64Array(7);
+    let maxNode = 0;
+    for (let i = 0; i < 7; i++) {
+      let tr = 0, ti = 0;
+      for (let j = 0; j < 6; j++) {
+        const p = phi[i][j];
+        tr += p * qRe[j]; ti += p * qIm[j];
+      }
+      thRe[i] = tr; thIm[i] = ti;
+      maxNode = Math.max(maxNode, hypot(tr, ti));
+    }
+    let maxSpring = 0;
+    for (let s = 0; s < 6; s++) {
+      maxSpring = Math.max(maxSpring, ks[s] * hypot(thRe[s] - thRe[s + 1], thIm[s] - thIm[s + 1]) / 1e6);
+    }
+    return { maxSpring, maxNode: maxNode * 1e3 };
+  }
+
+  function recompute() {
+    chain = findChain();
+    if (!chain) return;
+    const omega = st.rpm * 2 * Math.PI / 60;
+    const scaleI = Math.pow(st.rpm / UI.rpm_rated, 2);
+    const zeta = UI.damping_zeta;
+    const phi = chain.Phi, wn2 = chain.wn2, ks = chain.ks, jtot = chain.j_total;
+
+    const ctotRe = new Float64Array(25), ctotIm = new Float64Array(25);
+    for (let nu = 0; nu <= 24; nu++) {
+      const cRe = gasRe[nu] + (nu > 0 ? inertiaRe[nu] * scaleI : 0);
+      const cIm = gasIm[nu] + (nu > 0 ? inertiaIm[nu] * scaleI : 0);
+      let sr = 0, si = 0;
+      for (let i = 0; i < 6; i++) {
+        const a = nu * phases[i];
+        sr += Math.cos(a); si += Math.sin(a);
+      }
+      ctotRe[nu] = cRe * sr - cIm * si;
+      ctotIm[nu] = cRe * si + cIm * sr;
+    }
+    const mean = ctotRe[0] / 1e6;
+    const torqueWave = new Float64Array(360);
+    for (let k = 0; k < 360; k++) {
+      const th = deg2rad(k);
+      let sum = ctotRe[0] / 1e6;
+      for (let nu = 1; nu <= 24; nu++) {
+        sum += (ctotRe[nu] * Math.cos(nu * th) - ctotIm[nu] * Math.sin(nu * th)) / 1e6;
+      }
+      torqueWave[k] = sum;
+    }
+    const speedWave = new Float64Array(720);
+    for (let nu = 1; nu <= 24; nu++) {
+      const amp = hypot(ctotRe[nu], ctotIm[nu]);
+      if (amp < 1e-9) continue;
+      const phaseT = Math.atan2(ctotIm[nu], ctotRe[nu]);
+      const aSpeed = amp / (nu * omega * jtot);
+      for (let k = 0; k < 720; k++) {
+        const th = deg2rad(k * 0.5);
+        speedWave[k] += aSpeed * Math.cos(nu * th + phaseT - Math.PI / 2);
+      }
+    }
+    let smin = 1e9, smax = -1e9, ssq = 0;
+    for (let k = 0; k < 720; k++) {
+      const v = speedWave[k];
+      smin = Math.min(smin, v); smax = Math.max(smax, v); ssq += v * v;
+    }
+    const ripple = 100 * (smax - smin) / omega;
+    const rippleRms = 100 * Math.sqrt(ssq / 720) / omega;
+
+    const response = [];
+    let maxSpring = 0, maxOrder = 0, gasMax = 0, gasOrder = 0;
+    let netMax = 0, netOrder = 0;
+    for (let nu = 1; nu <= 24; nu++) {
+      const a = solveOrder(nu, true, omega, scaleI, zeta, chain);
+      const g = solveOrder(nu, false, omega, scaleI, zeta, chain);
+      const net = hypot(ctotRe[nu], ctotIm[nu]) / 1e6;
+      response.push({ order: nu, elastic: a.maxSpring, gasOnly: g.maxSpring, net, maxNode: a.maxNode });
+      if (a.maxSpring > maxSpring) { maxSpring = a.maxSpring; maxOrder = nu; }
+      if (g.maxSpring > gasMax) { gasMax = g.maxSpring; gasOrder = nu; }
+      if (net > netMax) { netMax = net; netOrder = nu; }
+    }
+    const modeHz = chain.wn_hz.slice();
+    const mode1 = modeHz[0];
+    calc = {
+      mean, torqueWave, ripple, rippleRms, response, maxSpring, maxOrder,
+      gasMax, gasOrder, netMax, netOrder, modeHz, mode1,
+      critical24: mode1 * 60 / 24, jtot, scaleI, omega
+    };
+    updateTexts();
+    drawAll();
+  }
+
+  function updateTexts() {
+    if (!calc) return;
+    const isBase = Math.round(st.rpm) === Math.round(UI.rpm_rated) && st.fw === 'medium' && Math.abs(st.stiff - 1) < 1e-9;
+    $('stateChip').textContent = isBase ? 'baseline' : 'custom';
+    $('stateChip').classList.toggle('green', isBase);
+    $('rpmVal').textContent = String(Math.round(st.rpm));
+    $('meanVal').textContent = calc.mean.toFixed(2);
+    $('rippleVal').textContent = calc.ripple.toFixed(2);
+    $('peakVal').textContent = calc.maxSpring.toFixed(2);
+    $('peakOrd').textContent = 'ord. ' + calc.maxOrder;
+    $('modeVal').textContent = calc.mode1.toFixed(1);
+    $('modeCrit').textContent = 'ord.24 @' + calc.critical24.toFixed(1);
+    $('kpiMean').textContent = calc.mean.toFixed(4);
+    $('kpiPeak').textContent = calc.maxSpring.toFixed(4);
+    $('kpiPeakSub').textContent = 'ordine ' + calc.maxOrder + ' · gas+inerzia';
+    $('kpiRipple').textContent = calc.ripple.toFixed(3);
+    $('kpiMode').textContent = calc.mode1.toFixed(2);
+    $('kpiCross').textContent = calc.critical24.toFixed(2);
+    $('torqueFoot').textContent = Math.round(st.rpm) + ' rpm · ' + FW_LABELS[st.fw] + ' · k ' + st.stiff.toFixed(2) + '×';
+    const mode = Math.max(0, Math.min(5, st.mode));
+    $('modeFoot').textContent = 'modo ' + (mode + 1) + ' · ' + calc.modeHz[mode].toFixed(2) + ' Hz · ' + FW_LABELS[st.fw] + ' · k ' + st.stiff.toFixed(2) + '×';
+    document.querySelectorAll('#modeTabs button').forEach((b, i) => b.classList.toggle('active', i === mode));
+    document.querySelectorAll('#respMode button').forEach((b) => b.classList.toggle('active', b.dataset.mode === st.chart));
+    document.querySelectorAll('.hm-cell').forEach((c) => {
+      const sf = Number(c.dataset.sf);
+      const match = c.dataset.fw === st.fw && Math.abs(sf - st.stiff) < 1e-9;
+      c.classList.toggle('is-current', match);
+      c.classList.toggle('is-baseline', c.dataset.fw === 'medium' && Math.abs(sf - 1) < 1e-9);
+    });
+  }
+
+  function fit(canvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(180, canvas.clientWidth || canvas.width);
+    const h = Math.max(90, canvas.clientHeight || canvas.height);
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawTorque() {
+    if (!calc) return;
+    const { ctx, w, h } = fit($('torqueChart'));
+    const L = 42, R = 12, T = 15, B = 25;
+    const x0 = L, x1 = w - R, y1 = T, y0 = h - B;
+    let vmax = 0;
+    for (let k = 0; k < calc.torqueWave.length; k++) vmax = Math.max(vmax, calc.torqueWave[k]);
+    const ymax = Math.max(3.2, Math.ceil(vmax * 1.12));
+    const X = (deg) => x0 + (x1 - x0) * deg / 360;
+    const Y = (v) => y0 - (y0 - y1) * clamp(v, 0, ymax) / ymax;
+    ctx.lineWidth = 0.7;
+    ctx.strokeStyle = 'rgba(129,193,224,.14)';
+    for (let k = 1; k <= 4; k++) {
+      const gy = y0 - (y0 - y1) * k / 4;
+      ctx.beginPath(); ctx.moveTo(x0, gy); ctx.lineTo(x1, gy); ctx.stroke();
+    }
+    for (let k = 1; k <= 5; k++) {
+      const gx = x0 + (x1 - x0) * k / 6;
+      ctx.beginPath(); ctx.moveTo(gx, y1); ctx.lineTo(gx, y0); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(129,193,224,.42)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0, y1); ctx.lineTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
+    ctx.fillStyle = 'rgba(150,177,194,.9)';
+    ctx.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillText('MNm', x0 - 34, y1 + 2);
+    for (let k = 0; k <= 2; k++) {
+      const val = ymax * k / 2;
+      ctx.fillText(val.toFixed(val >= 2 ? 0 : 1), x0 - 16, Y(val) + 3);
+    }
+    ctx.fillText('0°', x0, y0 + 13);
+    ctx.fillText('120°', X(120) - 11, y0 + 13);
+    ctx.fillText('240°', X(240) - 11, y0 + 13);
+    ctx.fillText('360°', x1 - 20, y0 + 13);
+    // mean line
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = 'rgba(231,165,104,.78)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0, Y(calc.mean)); ctx.lineTo(x1, Y(calc.mean)); ctx.stroke();
+    ctx.restore();
+    // waveform
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 1.7;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let k = 0; k < 360; k++) {
+      const px = X(k), py = Y(calc.torqueWave[k]);
+      if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(231,165,104,.92)';
+    ctx.font = '8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillText('media ' + calc.mean.toFixed(2), x0 + 4, y1 + 10);
+  }
+
+  function drawResponse() {
+    if (!calc) return;
+    const { ctx, w, h } = fit($('responseChart'));
+    const L = 48, R = 14, T = 22, B = 26;
+    const x0 = L, x1 = w - R, y1 = T, y0 = h - B;
+    const vmin = 1e-3, vmax = 10;
+    const lgMin = Math.log10(vmin), lgMax = Math.log10(vmax);
+    const Y = (v) => y0 - (y0 - y1) * (Math.log10(Math.max(v, vmin)) - lgMin) / (lgMax - lgMin);
+    const slot = (x1 - x0) / 24;
+    const X = (idx) => x0 + (idx + 0.5) * slot;
+
+    ctx.fillStyle = 'rgba(150,177,194,.9)';
+    ctx.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillText('MNm · log', x0 - 40, y1 + 2);
+
+    ctx.lineWidth = 0.7;
+    ctx.strokeStyle = 'rgba(129,193,224,.12)';
+    const ticks = [0.001, 0.01, 0.1, 1, 10];
+    for (const t of ticks) {
+      const gy = Y(t);
+      ctx.beginPath(); ctx.moveTo(x0, gy); ctx.lineTo(x1, gy); ctx.stroke();
+      ctx.fillStyle = 'rgba(150,177,194,.78)';
+      ctx.fillText(t < 1 ? (t < 0.01 ? '0.001' : String(t)) : String(t), x0 - 34, gy + 3);
+    }
+    ctx.strokeStyle = 'rgba(129,193,224,.42)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0, y1); ctx.lineTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(129,193,224,.10)';
+    ctx.lineWidth = 0.6;
+    for (let nu = 1; nu <= 24; nu++) {
+      const gx = X(nu - 1);
+      ctx.beginPath(); ctx.moveTo(gx, y1); ctx.lineTo(gx, y0); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(150,177,194,.78)';
+    ctx.font = '8px ui-monospace, SFMono-Regular, Menlo, monospace';
+    for (const nu of [1, 3, 6, 12, 18, 24]) {
+      ctx.fillText(String(nu), X(nu - 1) - 4, y0 + 13);
+    }
+
+    if (st.chart === 'elastic') {
+      for (const r of calc.response) {
+        const cx = X(r.order - 1);
+        const bw = Math.max(3, slot * 0.46);
+        const hw = bw * 0.43;
+        const yb = Y(r.elastic);
+        ctx.fillStyle = r.order === calc.maxOrder ? 'rgba(125,211,252,.95)' : 'rgba(125,211,252,.62)';
+        ctx.fillRect(cx - bw / 2, yb, hw, y0 - yb);
+        const yg = Y(r.gasOnly);
+        ctx.fillStyle = 'rgba(231,165,104,.82)';
+        ctx.fillRect(cx - bw / 2 + hw + 2, yg, hw, y0 - yg);
+      }
+      const mr = calc.response.find((r) => r.order === calc.maxOrder);
+      if (mr) {
+        ctx.fillStyle = '#e8f8ff';
+        ctx.font = '8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText(mr.elastic.toFixed(2), X(mr.order - 1) - 9, Y(mr.elastic) - 4);
+      }
+      $('responseFoot').textContent = 'max ' + calc.maxSpring.toFixed(2) + ' MNm · ord. ' + calc.maxOrder + ' · gas+inerzia';
+      $('responseLegend').textContent = '■ gas+inerzia   ■ solo gas';
+      $('respNote').textContent = 'solo gas: ' + calc.gasMax.toFixed(2) + ' MNm (ord. ' + calc.gasOrder + ')';
+    } else {
+      let maxNet = 0, maxNetOrder = 0;
+      for (const r of calc.response) {
+        const cx = X(r.order - 1);
+        const bw = Math.max(3, slot * 0.42);
+        const yb = Y(r.net);
+        if (r.net >= vmin) {
+          ctx.fillStyle = r.net === calc.netMax ? 'rgba(231,165,104,.95)' : 'rgba(231,165,104,.68)';
+          ctx.fillRect(cx - bw / 2, yb, bw, y0 - yb);
+        }
+        if (r.net > maxNet) { maxNet = r.net; maxNetOrder = r.order; }
+      }
+      $('responseFoot').textContent = 'max ' + maxNet.toFixed(2) + ' MNm · ord. ' + maxNetOrder;
+      $('responseLegend').textContent = '■ coppia netta |Σ Tᵢ|';
+      $('respNote').textContent = 'ordini ×6: 6, 12, 18, 24';
+    }
+  }
+
+  function drawMode() {
+    if (!calc) return;
+    const { ctx, w, h } = fit($('modeChart'));
+    const L = 40, R = 14, T = 16, B = 26;
+    const x0 = L, x1 = w - R, y1 = T, y0 = h - B;
+    const mode = Math.max(0, Math.min(5, st.mode));
+    const vals = [];
+    let maxAbs = 1e-12;
+    for (let i = 0; i < 7; i++) {
+      const v = chain.Phi[i][mode];
+      vals.push(v);
+      maxAbs = Math.max(maxAbs, Math.abs(v));
+    }
+    const X = (i) => x0 + (x1 - x0) * i / 6;
+    const Y = (v) => y0 - (y0 - y1) * ((v / maxAbs) + 1) / 2;
+    ctx.fillStyle = 'rgba(150,177,194,.9)';
+    ctx.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillText('Φ (normalizzato)', x0 - 32, y1 + 2);
+    ctx.lineWidth = 0.7;
+    ctx.strokeStyle = 'rgba(129,193,224,.14)';
+    for (const v of [-1, 0, 1]) {
+      const gy = Y(v * maxAbs * 0.9);
+      ctx.beginPath(); ctx.moveTo(x0, gy); ctx.lineTo(x1, gy); ctx.stroke();
+    }
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = 'rgba(129,193,224,.42)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 1.7;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    vals.forEach((v, i) => {
+      const px = X(i), py = Y(v);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    vals.forEach((v, i) => {
+      const px = X(i), py = Y(v);
+      ctx.beginPath();
+      ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = i === 0 || i === 6 ? '#e7a568' : '#e8f8ff';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(5,9,12,.8)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    });
+    ctx.fillStyle = 'rgba(150,177,194,.78)';
+    ctx.font = '8px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillText('+1', x0 - 26, Y(maxAbs) + 3);
+    ctx.fillText('0', x0 - 13, Y(0) + 3);
+    ctx.fillText('-1', x0 - 26, Y(-maxAbs) - 1);
+    ctx.fillStyle = 'rgba(231,165,104,.9)';
+    ctx.fillText('modo ' + (mode + 1), x0 + 4, y1 + 10);
+    ctx.fillStyle = 'rgba(150,177,194,.82)';
+    ctx.font = '8px ui-monospace, SFMono-Regular, Menlo, monospace';
+    for (let i = 0; i < 7; i++) {
+      const label = NODE_LABELS[i] || ('n' + (i + 1));
+      const tw = ctx.measureText(label).width;
+      ctx.fillText(label, clamp(X(i) - tw / 2, x0 - 8, x1 - tw + 2), y0 + 14);
+    }
+  }
+
+  function buildModeTabs() {
+    const box = $('modeTabs');
+    box.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = 'M' + (i + 1);
+      b.dataset.mode = String(i);
+      b.setAttribute('aria-label', 'Modo ' + (i + 1));
+      b.addEventListener('click', () => {
+        st.mode = i;
+        updateTexts();
+        drawMode();
+      });
+      box.appendChild(b);
+    }
+  }
+
+  function buildHeatmap() {
+    const box = $('heatmap');
+    const fws = ['light', 'medium', 'heavy'];
+    const sfs = [0.3, 0.5, 0.75, 1];
+    const map = new Map();
+    for (const c of UI.chains) map.set(c.flywheel + '|' + c.stiffness_factor, c);
+    const vals = UI.chains.map((c) => c.wn_hz[0]);
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+    let html = '<div class="hm-corner">modo 1 / Hz</div>';
+    for (const sf of sfs) html += '<div class="hm-col">' + sf + '×</div>';
+    for (const fw of fws) {
+      html += '<div class="hm-row">' + fw + '</div>';
+      for (const sf of sfs) {
+        const c = map.get(fw + '|' + sf);
+        if (!c) continue;
+        const t = (c.wn_hz[0] - lo) / Math.max(1e-9, hi - lo);
+        const r = Math.round(12 + 38 * t), g = Math.round(28 + 128 * t), b = Math.round(38 + 148 * t);
+        html += '<button class="hm-cell" type="button" data-fw="' + fw + '" data-sf="' + sf +
+          '" style="background:rgb(' + r + ',' + g + ',' + b + ')" aria-label="' + fw + ' ' + sf + 'x: ' +
+          c.wn_hz[0].toFixed(1) + ' Hz"><span>' + c.wn_hz[0].toFixed(1) + '</span></button>';
+      }
+    }
+    box.innerHTML = html;
+    box.querySelectorAll('.hm-cell').forEach((b) => {
+      b.addEventListener('click', () => {
+        setState({ fw: b.dataset.fw, stiff: Number(b.dataset.sf) });
+      });
+    });
+  }
+
+  function buildValidation() {
+    const v = RES.validation;
+    const rows = [
+      ['Coppia media attesa P/ω', v.mean_torque_expected_MNm.toFixed(4) + ' MNm', 'riferimento', true],
+      ['Coppia eccitazione ord. 0 × 6', v.mean_torque_excitation_MNm.toFixed(4) + ' MNm', 'misurata', true],
+      ['Errore di coerenza', v.mean_torque_error_pct.toFixed(4) + ' %', 'PASS', false],
+      ['Norma modale ΦᵀMΦ − I', Number(v.mode_mass_norm_max_error).toExponential(2), 'PASS', false],
+      ['Ortogonalità modo rigido', Number(v.rigid_mode_orthogonality_max).toExponential(2), 'PASS', false],
+      ['Residuo modale massimo', Number(v.modal_residual_max_Nm).toExponential(2) + ' Nm', 'PASS', false],
+      ['Cancellazione ordini non ×6', Number(v.net_torque_nonmultiple6_max_MNm).toExponential(2) + ' MNm', 'PASS', false]
+    ];
+    $('validationGrid').innerHTML = rows.map((r) =>
+      '<div class="val-row"><span class="vk">' + r[0] + '</span><span class="vv">' + escapeHtml(r[1]) +
+      '</span><span class="vb' + (r[3] ? ' neutral' : '') + '">' + r[2] + '</span></div>'
+    ).join('');
+    const tc = v.tuning_comparison;
+    $('tuningNote').innerHTML = '<b>Confronto tuning:</b> rt_603a vs rt_602a · ord.6 +' +
+      tc['6'].difference_pct.toFixed(1) + '% · ord.12 +' + tc['12'].difference_pct.toFixed(1) +
+      '% · ord.18 +' + tc['18'].difference_pct.toFixed(1) + '% · ord.24 +' +
+      tc['24'].difference_pct.toFixed(1) + '%';
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function buildProvenance() {
+    const ri = RES.real_inputs, g = RES.geometry_m;
+    const phases = Object.values(ri.phases_deg).map((v) => v + '°').join(' / ');
+    const masses = Object.entries(ri.flywheel_masses_kg).map(([k, v]) => k + ' ' + (v / 1000).toFixed(2) + ' t').join(' · ');
+    $('realList').innerHTML =
+      '<li><b>m_osc = ' + ri.m_osc_kg + ' kg</b> · m_rot = ' + ri.m_rot_kg + ' kg/cilindro <code>EnDyn</code></li>' +
+      '<li><b>Fasi cilindri</b> ' + phases + ' · ordine nodi cyl6→cyl1→volano</li>' +
+      '<li><b>Gas</b> <code>' + escapeHtml(ri.excitation_file) + '</code>; supporti MIP ' + ri.mip_support_bar[0] + '–' + ri.mip_support_bar[1] + ' bar; interpolato a 21 bar</li>' +
+      '<li><b>Volano</b> ' + masses + ' · Ø ' + g.flywheel_d.toFixed(3) + ' m; biella ' + g.conrod_L.toFixed(3) + ' m <code>MIM X72 2018-11</code></li>' +
+      '<li><b>Geometria</b> alesaggio ' + (g.bore * 1000).toFixed(0) + ' mm · corsa ' + (g.stroke * 1000).toFixed(0) + ' mm · r ' + g.r.toFixed(3) + ' m · perno ' + (g.journal_d * 1000).toFixed(0) + ' mm</li>';
+    const a = RES.assumptions;
+    const jcrank = ri.m_rot_kg * g.r * g.r;
+    $('assumeList').innerHTML =
+      '<li><b>J_crank</b> = m_rot·r² = ' + jcrank.toFixed(0) + ' kg·m² circa <span style="color:var(--dim)">(' + escapeHtml(a.J_crank) + ')</span></li>' +
+      '<li><b>J_flywheel</b> disco uniforme; distribuzione della corona non pubblicata</li>' +
+      '<li><b>Rigidezza</b> G·Jp/L per tratto · flessibilità della manovella non pubblicata</li>' +
+      '<li><b>Damping</b> ζ = 3% sui modi elastici</li>' +
+      '<li><b>Confine</b> free-free, solo motore; niente elica/governatore/damper</li>' +
+      '<li><b>Biella</b> 3.086 m da MIM X72 2018-11; tabella componenti X72-1.2 non pubblicata</li>';
+    $('srcList').innerHTML = RES.source_notes.map((s) => {
+      const m = s.match(/^(https?:\/\/\S+)\s*(.*)$/);
+      if (m) return '<div class="src-line"><a href="' + escapeHtml(m[1]) + '" target="_blank" rel="noreferrer">' +
+        escapeHtml(m[2] || m[1]) + '</a></div>';
+      return '<div class="src-line">' + escapeHtml(s) + '</div>';
+    }).join('');
+  }
+
+  function setState(opts) {
+    if (opts.rpm !== undefined) st.rpm = clamp(Number(opts.rpm), UI.rpm_min, UI.rpm_max);
+    if (opts.fw !== undefined) st.fw = opts.fw;
+    if (opts.stiff !== undefined) st.stiff = Number(opts.stiff);
+    syncControls();
+    recompute();
+    return snapshot();
+  }
+
+  function syncControls() {
+    $('rpmSlider').value = String(Math.round(st.rpm));
+    $('flywheelSel').value = st.fw;
+    $('stiffSel').value = String(st.stiff);
+  }
+
+  function snapshot() {
+    return {
+      rpm: st.rpm, flywheel: st.fw, stiffness_factor: st.stiff,
+      chart_mode: st.chart, mode: st.mode + 1,
+      mean_torque_MNm: calc.mean,
+      ripple_pp_pct: calc.ripple,
+      ripple_rms_pct: calc.rippleRms,
+      max_spring_MNm: calc.maxSpring,
+      max_spring_order: calc.maxOrder,
+      gas_only_max_spring_MNm: calc.gasMax,
+      gas_only_order: calc.gasOrder,
+      net_max_MNm: calc.netMax,
+      net_max_order: calc.netOrder,
+      mode1_hz: calc.mode1,
+      critical_order24_rpm: calc.critical24,
+      mode_hz: calc.modeHz.slice(),
+      response: calc.response.map((r) => ({ order: r.order, elastic: r.elastic, gasOnly: r.gasOnly, net: r.net }))
+    };
+  }
+
+  function drawAll() {
+    drawTorque();
+    drawResponse();
+    drawMode();
+  }
+
+  buildModeTabs();
+  buildHeatmap();
+  buildValidation();
+  buildProvenance();
+
+  $('rpmSlider').addEventListener('input', (e) => { st.rpm = Number(e.target.value); recompute(); });
+  $('flywheelSel').addEventListener('change', (e) => setState({ fw: e.target.value }));
+  $('stiffSel').addEventListener('change', (e) => setState({ stiff: Number(e.target.value) }));
+  document.querySelectorAll('#respMode button').forEach((b) => {
+    b.addEventListener('click', () => {
+      st.chart = b.dataset.mode;
+      updateTexts();
+      drawResponse();
+    });
+  });
+  window.addEventListener('resize', () => { if (calc) drawAll(); });
+
+  syncControls();
+  recompute();
+
+  window.__dashboard = {
+    state: st,
+    setState,
+    setChartMode(mode) { st.chart = mode; updateTexts(); drawResponse(); return snapshot(); },
+    setMode(i) { st.mode = clamp(Number(i), 1, 6) - 1; updateTexts(); drawMode(); return snapshot(); },
+    recompute,
+    getSnapshot: snapshot,
+    getChain: () => ({ flywheel: chain.flywheel, stiffness_factor: chain.stiffness_factor, j_total: chain.j_total, wn_hz: chain.wn_hz.slice() })
+  };
+})();
+
+</script>
+</body>
+</html>

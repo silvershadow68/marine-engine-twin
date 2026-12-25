@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maxwell · X72-1.2 — Report tecnico</title>
+<style>
+@page{size:A4;margin:18mm 17mm 17mm 17mm;}
+*{box-sizing:border-box}
+html{background:#e9e5dc}
+body{margin:0;color:#202a31;background:#fff;font-family:"DejaVu Serif",Georgia,"Times New Roman",serif;
+  font-size:10.2pt;line-height:1.48;-webkit-font-smoothing:antialiased}
+main{max-width:860px;margin:0 auto;padding:42px 44px 56px;background:#fff}
+h1{font-size:26pt;line-height:1.12;margin:0 0 8px;color:#16323c;letter-spacing:-.01em;border-bottom:2px solid #0e6679;padding-bottom:12px}
+h2{font-size:14.5pt;line-height:1.2;margin:28px 0 9px;color:#0e6679;border-bottom:1px solid #c9d8da;padding-bottom:5px}
+h3{font-size:11.5pt;margin:18px 0 6px;color:#2c4d56}
+p{margin:8px 0}
+strong{color:#142b33}
+em{color:#394c55}
+ul,ol{margin:8px 0 10px;padding-left:20px}
+li{margin:3px 0}
+blockquote{margin:12px 0 16px;padding:10px 14px;background:#f3f7f7;border-left:3px solid #0e6679;color:#34474f;font-size:9.6pt}
+blockquote p{margin:0}
+code{font-family:"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:8.4pt;background:#f0f4f4;
+  color:#1d4f5c;border:1px solid #dce7e8;border-radius:3px;padding:1px 3px}
+pre{background:#10242c;color:#d9eef2;border-radius:6px;padding:12px 14px;overflow:x;font-size:8.5pt;line-height:1.45}
+pre code{background:transparent;border:0;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:10px 0 14px;font-size:8.9pt;line-height:1.35}
+th{background:#eef4f5;color:#1d3c45;text-align:left;font-weight:650;border:1px solid #cfdcdf;padding:6px 8px;vertical-align:bottom}
+td{border:1px solid #d8e3e5;padding:5px 8px;vertical-align:top}
+td:last-child,th:last-child{text-align:right}
+td:first-child,th:first-child{text-align:left}
+img{display:block;max-width:100%;height:auto;margin:12px auto 16px;border:1px solid #d8e3e5;border-radius:4px}
+h2{page-break-after:avoid}
+table,figure,img{page-break-inside:avoid}
+a{color:#0b6172;text-decoration:none;border-bottom:1px dotted #8bb6bf}
+@media(max-width:680px){main{padding:26px 20px 40px}h1{font-size:21pt}}
+@media print{html{background:#fff}main{max-width:none;padding:0;margin:0}body{font-size:10pt}}
+</style>
+</head>
+<body>
+<main>
+<h1>X72-1.2 — Dinamica torsionale e monitor interattivo</h1>
+<p><strong>Maxwell · Aletheia</strong> — 25 dicembre 2026</p>
+<p><strong>Oggetto:</strong> studio della dinamica torsionale del motore WinGD 6X72-1.2 FCV2 (R1, 89 rpm, 23,52 MW, MIP 21 bar) su dati pubblici WinGD/EnDyn e stime dichiarate; integrazione nel digital twin 3D e nuova dashboard UI.</p>
+<blockquote>
+<p><strong>Status.</strong> Modello numerico eseguito e validato analiticamente. Non è un calcolo certificativo WinGD né un TVC: mancano inerzie nodali ufficiali, rigidezze delle manovelle, damping del damper, elica/albero e condizioni di progetto. I valori sono riproducibili e comparabili con il modello Python; restano un riferimento pubblico, non un risultato di licenza.</p>
+</blockquote>
+<h2>Sintesi</h2>
+<ul>
+<li><strong>Validazione numerica superata:</strong> la coppia media dell’ordine 0 × 6 cilindri è <strong>2,5197 MNm</strong>, contro <strong>2,5236 MNm</strong> di <code>P/ω</code>; errore <strong>−0,1546%</strong>. Ortogonalità modale, residuo modale e cancellazione degli ordini non multipli di 6 sono a livello macchina (≤ 3,7e−12 Nm).</li>
+<li><strong>Risposta a 89 rpm:</strong> picco elastico <strong>5,2701 MNm all’ordine 3</strong> (gas + inerzia; ≈2,1× la coppia media); spostamento nodale massimo <strong>2,56 mrad</strong>. Solo gas: 2,7092 MNm all’ordine 3. La coppia netta è dominata dall’ordine 6 (1,84 MNm).</li>
+<li><strong>Ripple di velocità rigido:</strong> <strong>4,815% picco–picco</strong> (0,4488 rad/s), <strong>1,70% RMS</strong>, per il solo motore libero–libero.</li>
+<li><strong>Modo 1 stimato:</strong> <strong>28,21 Hz</strong>; l’ordine 24 lo incrocia a <strong>70,53 rpm</strong> dentro il campo 63–89 rpm, ma la coppia dell’ordine 24 è piccola e l’incrocio non è il picco di risposta.</li>
+<li><strong>Incertezza principale:</strong> <code>J_crank</code>, <code>J_flywheel</code>, rigidezze <code>k</code> e damping ζ sono stime. La sensibilità (volano light/medium/heavy × fattore k 0,3–1,0) porta il modo 1 tra <strong>14,3 e 34,2 Hz</strong>. Serve il TVC WinGD o un EnDyn licensee per fissare la catena.</li>
+<li><strong>Integrazione:</strong> la scheda <strong>Dinamica X72-1.2</strong> del pannello sinistro del digital twin usa lo stesso dataset (20 KB) e lo stesso solver modale nel browser; il baseline browser coincide con Python. La nuova <strong>Dashboard UI</strong> <code>X72_1_2_Dashboard.html</code> presenta sweep, risposta armonica, modi, heatmap di sensibilità, validazione e provenienza dei dati, con collegamenti a twin e report.</li>
+</ul>
+<h2>1. Perimetro e provenienza dei dati</h2>
+<p><strong>Dati reali usati</strong></p>
+<table>
+<thead>
+<tr>
+<th>Dato</th>
+<th>Valore</th>
+<th>Fonte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Motore / rating</td>
+<td>6X72-1.2 FCV2, R1, 89 rpm, 23,52 MW, MIP 21 bar</td>
+<td>pagina WinGD X72-1.2; <code>rt_602a.tan</code></td>
+</tr>
+<tr>
+<td>Geometria</td>
+<td>alesaggio 720 mm, corsa 3.086 mm, r = 1,543 m</td>
+<td>MIM X72-1.2 2026-02; MIM X72 2018-11</td>
+</tr>
+<tr>
+<td>Massa oscillante <code>m_osc</code></td>
+<td>9.798 kg per cilindro</td>
+<td>EnDyn <code>Forces + Moments</code> v43.1 (26-11-2026)</td>
+</tr>
+<tr>
+<td>Massa rotante <code>m_rot</code></td>
+<td>8.479 kg per cilindro</td>
+<td>EnDyn <code>Forces + Moments</code> v43.1</td>
+</tr>
+<tr>
+<td>Fasi manovelle cyl 1…6</td>
+<td>0°, 240°, 120°, 180°, 60°, 300°</td>
+<td>EnDyn <code>Forces + Moments</code></td>
+</tr>
+<tr>
+<td>Nodi cyl 6…cyl 1 → volano</td>
+<td>dx = 1,292 m; volano dx = 2,233 m</td>
+<td>EnDyn <code>Forces + Moments</code></td>
+</tr>
+<tr>
+<td>Gas <code>rt_602a.tan</code></td>
+<td>25 supporti MIP 1,275–24,856 bar; ordini 0–24; X72-1.2 R1 LLT LowTV 2026-04-01</td>
+<td>pacchetto <code>Excitations Files</code></td>
+</tr>
+<tr>
+<td>Volano / biella</td>
+<td>Ø 4,012 m; biella 3,086 m; masse light 1,42 t / medium 12,78 t / heavy 18,59 t</td>
+<td>MIM X72 2018-11 Table 3-2</td>
+</tr>
+<tr>
+<td>Perno</td>
+<td>Ø 880 mm</td>
+<td>Alignment DAAD040460 Rev C, Table 2-1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Stime dichiarate</strong></p>
+<ul>
+<li><code>J_crank = m_rot·r²</code> = <strong>20.187 kg·m²</strong> per manovella (massa rotante reale lumped al raggio di manovella).</li>
+<li><code>J_flywheel = 0,5·m·R²</code> = <strong>25.714 kg·m²</strong> per il volano medio da 12,78 t; distribuzione della corona non pubblicata.</li>
+<li>Rigidezza <code>k = G·Jp/L</code> con G = 80 GPa, Jp = πd⁴/32, d = 0,880 m, L = 1,292 m tra cilindri e 2,233 m verso il volano; flessibilità delle manovelle non pubblicata.</li>
+<li>Damping modale <strong>ζ = 3%</strong> sugli elastici; confine <strong>free-free del solo motore</strong>, senza elica, shaft generator, PTO, damper o governatore.</li>
+<li>Biella e diametro volano dal MIM X72 2018-11; tabella componenti X72-1.2 non pubblicata.</li>
+</ul>
+<h2>2. Modello</h2>
+<p>La coppia del gas per cilindro <code>i</code>, dal file <code>rt_602a.tan</code> interpolato a 21 bar, è:</p>
+<p><code>T_g,i(t) = Re[ Σ_ν C_ν · A_p · r · exp(i ν (ω t + φ_i)) ]</code></p>
+<p>con <code>A_p = π/4 · 720² mm²</code>, <code>r = 1,543 m</code>, ordini <code>ν = 0…24</code> e fasi <code>φ_i</code>.</p>
+<p>La coppia d’inerzia della massa oscillante reale (cinematica esatta slider–crosshead, biella <code>L = 3,086 m</code>) è:</p>
+<p><code>T_m,i(α) = −m_osc · ω² · y''(α) · y'(α)</code>, con <code>y(α) = r cos α + sqrt(L² − r² sin² α)</code></p>
+<p>I coefficienti di Fourier dell’inerzia sono calcolati fino all’ordine 24.</p>
+<p>La catena torsionale ha <strong>7 nodi</strong>: sei dischi di manovella + volano, libera–libera. La risposta armonica è risolta in coordinate modali complesse:</p>
+<p><code>q_j(ν) = (Φᵀ F(ν))_j / (ω_n,j² − (ν ω)² + i · 2 ζ ω_n,j (ν ω))</code></p>
+<p>La coppia netta eccita il modo rigido; le deformazioni elastiche sono calcolate sui modi <code>Φ</code> normalizzati in massa (<code>Φᵀ M Φ = I</code>). Il ripple di velocità è il ripple rigido del solo motore, senza elica/governatore.</p>
+<p><strong>Frequenze naturali baseline (Hz):</strong> 28,2138 · 52,4415 · 76,0408 · 99,4675 · 118,6585 · 131,0161. <code>J_tot = 146.836,9 kg·m²</code>.</p>
+<h2>3. Validazione eseguita</h2>
+<table>
+<thead>
+<tr>
+<th>Controllo</th>
+<th style="text-align: right;">Risultato</th>
+<th>Esito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coppia media attesa <code>P/ω</code></td>
+<td style="text-align: right;">2,523589 MNm</td>
+<td>riferimento</td>
+</tr>
+<tr>
+<td>Eccitazione ordine 0 × 6</td>
+<td style="text-align: right;">2,519688 MNm</td>
+<td>misurata</td>
+</tr>
+<tr>
+<td>Errore di coerenza</td>
+<td style="text-align: right;">−0,154616 %</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>max|ΦᵀMΦ − I|</code></td>
+<td style="text-align: right;">1,33e−15</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Ortogonalità modo rigido <code>max|ΦᵀM·1|</code></td>
+<td style="text-align: right;">3,69e−13</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Residuo modale massimo</td>
+<td style="text-align: right;">3,64e−12 Nm</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Cancellazione ordini non ×6</td>
+<td style="text-align: right;">2,10e−15 MNm</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Confronto tuning</strong> <code>rt_603a</code> (Delta Bypass LowTV) vs <code>rt_602a</code>: stessa coppia media; differenze di ampiezza <strong>+1,81%</strong> (ord. 6), <strong>+7,33%</strong> (12), <strong>+9,14%</strong> (18), <strong>+1,40%</strong> (24).</p>
+<p><strong>QA browser del digital twin:</strong> cinematica 361 campioni, errore biella 8,88e−16 m, disallineamento verticale 0, corsa 0, minima luce radiale 0,004 m; nessun errore JavaScript; baseline browser uguale al modello Python (2,5197 MNm; 4,815% p-p; 5,2701 MNm ord. 3; 28,2138 Hz; 70,5346 rpm).</p>
+<h2>4. Risultati a 89 rpm</h2>
+<p><strong>Armoniche gas (MNm)</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Ordine</th>
+<th style="text-align: right;">Per cilindro</th>
+<th style="text-align: right;">Totale 6 cilindri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0,419948</td>
+<td style="text-align: right;"><strong>2,519688</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0,320684</td>
+<td style="text-align: right;"><strong>1,924103</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0,025799</td>
+<td style="text-align: right;"><strong>0,154796</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">0,005198</td>
+<td style="text-align: right;"><strong>0,031186</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0,003170</td>
+<td style="text-align: right;"><strong>0,019022</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Gli ordini non multipli di 6 si cancellano nella somma tra cilindri (≈ 2e−15 MNm) ma restano eccitazioni locali importanti.</p>
+<p><strong>Risposta elastica e coppia netta (gas + inerzia)</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Ordine</th>
+<th style="text-align: right;">Max coppia elastica</th>
+<th style="text-align: right;">Max spostamento nodale</th>
+<th style="text-align: right;">Coppia netta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0,8427 MNm</td>
+<td style="text-align: right;">0,2352 mrad</td>
+<td style="text-align: right;">≈ 2e−16 MNm</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2,1447 MNm</td>
+<td style="text-align: right;">1,2021 mrad</td>
+<td style="text-align: right;">≈ 2e−15 MNm</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><strong>5,2701 MNm</strong></td>
+<td style="text-align: right;"><strong>2,5622 mrad</strong></td>
+<td style="text-align: right;">≈ 6e−16 MNm</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0,3430 MNm</td>
+<td style="text-align: right;">0,2593 mrad</td>
+<td style="text-align: right;"><strong>1,8398 MNm</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0,0370 MNm</td>
+<td style="text-align: right;">0,0308 mrad</td>
+<td style="text-align: right;">0,1548 MNm</td>
+</tr>
+<tr>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">0,0361 MNm</td>
+<td style="text-align: right;">0,0276 mrad</td>
+<td style="text-align: right;">0,0312 MNm</td>
+</tr>
+<tr>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0,0059 MNm</td>
+<td style="text-align: right;">0,0035 mrad</td>
+<td style="text-align: right;">0,0190 MNm</td>
+</tr>
+</tbody>
+</table>
+<p>Solo gas (senza inerzia): picco <strong>2,7092 MNm all’ordine 3</strong>. L’inerzia della massa oscillante reale aggiunge quindi un contributo sostanziale all’ordine 3.</p>
+<p><strong>Ripple rigido di velocità:</strong> picco–picco <strong>0,448788 rad/s = 4,8153% di ω</strong>; RMS <strong>1,7015%</strong>; <code>J_tot = 146.836,9 kg·m²</code>. Ordine dominante 6 (coppia netta 1,8398 MNm); ordine 12 0,1548 MNm; 18 0,0312 MNm; 24 0,0190 MNm.</p>
+<p><img alt="Coppia e ripple a 89 rpm" src="dynamics/torque_speed_ripple.png" /></p>
+<p><img alt="Spettro armonico" src="dynamics/harmonic_spectrum.png" /></p>
+<h2>5. Campbell, sensibilità e limite del modello</h2>
+<ul>
+<li>Modo 1 stimato <strong>28,21 Hz</strong>; l’ordine 24 lo incrocia a <strong>70,53 rpm</strong> (dentro 63–89 rpm); l’ordine 18 incrocerebbe a ~94 rpm (fuori campo).</li>
+<li>A 89 rpm l’ordine 24 vale 0,0190 MNm netta e 0,0059 MNm elastica: l’incrocio non è il picco di risposta.</li>
+<li>Sensibilità del modo 1 (Hz) su 12 catene:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Volano</th>
+<th style="text-align: right;">k 0,3×</th>
+<th style="text-align: right;">k 0,5×</th>
+<th style="text-align: right;">k 0,75×</th>
+<th style="text-align: right;">k 1,0×</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Light</td>
+<td style="text-align: right;">18,7</td>
+<td style="text-align: right;">24,2</td>
+<td style="text-align: right;">29,6</td>
+<td style="text-align: right;">34,2</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td style="text-align: right;">15,5</td>
+<td style="text-align: right;">20,0</td>
+<td style="text-align: right;">24,4</td>
+<td style="text-align: right;"><strong>28,2</strong></td>
+</tr>
+<tr>
+<td>Heavy</td>
+<td style="text-align: right;">14,3</td>
+<td style="text-align: right;">18,4</td>
+<td style="text-align: right;">22,6</td>
+<td style="text-align: right;">26,1</td>
+</tr>
+</tbody>
+</table>
+<p>L’intervallo <strong>14,3–34,2 Hz</strong> è l’incertezza principale: la rigidità torsionale delle manovelle e l’inerzia del volano non sono pubblicate. Il TVC WinGD è necessario per fissarle.</p>
+<p><img alt="Campbell" src="dynamics/campbell.png" /></p>
+<p><img alt="Modi elastici" src="dynamics/modes.png" /></p>
+<h2>6. Integrazione nel digital twin 3D</h2>
+<p>Il file autonomo offline <code>Maxwell_Marine_Engine_3D.html</code> incorpora <code>dynamics/x72_dynamics_ui.json</code> (20 KB) in fase di build (<code>build.py</code>, variabile <code>window.X72_DYN</code>). Il pannello sinistro ha due schede: <strong>Ciclo</strong> e <strong>Dinamica X72-1.2</strong>. La scheda dinamica offre:</p>
+<ul>
+<li>regime 63–89 rpm;</li>
+<li>volano light/medium/heavy;</li>
+<li>fattore rigidezza 0,3 / 0,5 / 0,75 / 1,0 (12 catene precalcolate);</li>
+<li>readout coppia media, ripple p–p, picco elastico/ordine, modo 1, incrocio ordine 24;</li>
+<li>grafico della coppia gas+inerzia su 360° con marker all’angolo corrente.</li>
+</ul>
+<p>Il solver nel browser risolve in coordinate modali complesse gli ordini 1–24 e il ripple rigido; nessun calcolo Python nel browser. Il baseline verificato coincide con Python: <strong>2,5197 MNm</strong>, <strong>4,815% p-p</strong>, <strong>5,2701 MNm (ord. 3)</strong>, <strong>28,2138 Hz</strong>, <strong>70,5346 rpm</strong>.</p>
+<p>La scheda è un <strong>modulo di riferimento X72-1.2 separato</strong>, non la dinamica del motore didattico a 3 cilindri visualizzato.</p>
+<p><img alt="Digital twin — scheda Dinamica X72-1.2" src="shots/integration_dynamics.png" /></p>
+<p><img alt="Digital twin — vista completa" src="shots/integration_full.png" /></p>
+<h2>7. Dashboard UI</h2>
+<p>La nuova dashboard <code>X72_1_2_Dashboard.html</code> (92 KB, autonoma, offline; generata da <code>build_dashboard.py</code> da <code>src/dashboard_template.html</code>, <code>src/dashboard.js</code> e dai due JSON) è il cruscotto di lettura e confronto del modello:</p>
+<ul>
+<li>sei indicatori chiave (potenza/regime, coppia media, picco elastico, ripple, modo 1, incrocio ordine 24);</li>
+<li><strong>Sweep di esercizio</strong>: slider 63–89 rpm, selezione volano e k, readout e grafico coppia gas+inerzia su 360°;</li>
+<li><strong>Risposta armonica</strong>: barre per ordine 1–24, scala log, serie gas+inerzia vs solo gas, toggle coppia netta;</li>
+<li><strong>Modi elastici</strong>: selettore M1–M6 e forma del modo su 7 nodi;</li>
+<li><strong>Sensibilità modo 1</strong>: heatmap 3 volani × 4 fattori k, celle cliccabili che applicano la catena;</li>
+<li><strong>Validazione numerica</strong> e <strong>provenienza dati</strong> (reali vs stime) con fonti;</li>
+<li>collegamenti a digital twin e report; limite dichiarato in pagina.</li>
+</ul>
+<p><strong>QA browser eseguita</strong> (Chromium headless 1440×900 e 1460×1500): nessun errore JavaScript; baseline dashboard uguale a Python; slider 63 rpm → ripple 9,8268% e picco 3,9558 MNm; catena light/k 0,3 → modo 1 18,7435 Hz, ripple 11,6384%, picco 4,0170 MNm; click coppia netta, M3 e cella heatmap applicano correttamente la catena; reset a medium/k 1 restituisce il baseline.</p>
+<p><img alt="Dashboard X72-1.2 — vista completa" src="shots/dashboard_full.png" /></p>
+<p><img alt="Dashboard X72-1.2 — testata" src="shots/dashboard_top.png" /></p>
+<h2>8. Limiti dichiarati</h2>
+<ul>
+<li>Non è un calcolo TVC né una verifica di resistenza torsionale: mancano inerzie nodali ufficiali, rigidezze torsionali delle manovelle, damping del damper, inerzia elica/albero e condizioni di progetto.</li>
+<li><code>J_crank</code>, <code>J_flywheel</code>, <code>k</code> e <code>ζ</code> sono stime dichiarate e testate in sensibilità.</li>
+<li>Geometria biella/volano dal MIM X72 2018-11, non da una tabella componenti X72-1.2.</li>
+<li>Modello solo motore, libero–libero: niente elica, shaft generator, PTO, damper o governatore.</li>
+<li>Sweep 63–89 rpm a MIP fissato 21 bar; non è una mappa di rating reale.</li>
+<li>Gas solo tangenziale; forze radiali/laterali, vibrazioni di hull e axial non modellate; nessuna termica, combustione o transiente: solo risposta armonica stazionaria.</li>
+<li>Dati EnDyn pubblici per FCV2 6 cilindri; altre varianti FCV non modellate.</li>
+<li>Il digital twin è didattico: geometria 1:1 in metri e semplificazioni termodinamiche dichiarate; la scheda dinamica è un modulo di riferimento separato.</li>
+</ul>
+<h2>9. Riproducibilità e file</h2>
+<p><code>bash
+python3 dynamics/x72_dynamics.py   # results.json + ui.json + plot
+python3 build.py                    # Maxwell_Marine_Engine_3D.html
+python3 build_dashboard.py          # X72_1_2_Dashboard.html
+python3 build_report.py             # X72_1_2_Report.html (+ PDF via browser)</code></p>
+<ul>
+<li><code>dynamics/x72_dynamics.py</code> — simulazione, grafici, export dataset UI.</li>
+<li><code>dynamics/x72_dynamics_results.json</code> — risultati, validazione, sensibilità.</li>
+<li><code>dynamics/x72_dynamics_ui.json</code> — dataset compatto (20 KB) per twin e dashboard.</li>
+<li><code>Maxwell_Marine_Engine_3D.html</code> — digital twin offline con scheda Dinamica X72-1.2.</li>
+<li><code>X72_1_2_Dashboard.html</code> — dashboard UI offline.</li>
+<li><code>X72_1_2_Report.html</code> / <code>X72_1_2_Report.pdf</code> / <code>REPORT_X72_1_2.md</code> — questo report.</li>
+<li><code>shots/dashboard_full.png</code>, <code>shots/dashboard_top.png</code>, <code>shots/integration_dynamics.png</code>, <code>shots/integration_full.png</code> — evidenze QA visiva.</li>
+</ul>
+<p>Repository: https://github.com/silvershadow68/marine-engine-twin — integrazione digital twin nel commit <code>8c12ae2</code>; fase dashboard/report nel commit successivo sul branch <code>main</code>.</p>
+<h2>10. Fonti</h2>
+<ul>
+<li>WinGD — X72-1.2 product page: https://wingd.com/products-solutions/engines/x72-12</li>
+<li>WinGD — X72-1.2 Forces + Moments (EnDyn v43.1, 26 Nov 2026): https://wingd.com/media/ebvbqd1i/x72-12.pdf</li>
+<li>WinGD — Excitation Files (X72-1.2 R1 LLT LowTV, 07 Dec 2026): https://wingd.com/media/f40f0vd5/excitations.zip</li>
+<li>Marine Installation Manual X72-1.2, Issue 2026-02 (212 pp); Marine Installation Manual X72, Issue 2018-11, Table 3-2; Alignment Instruction DAAD040460 Rev C, 01.04.2025, Table 2-1.</li>
+</ul>
+</main>
+</body>
+</html>
